@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { store } from "@/lib/store";
+import { BrandMark } from "./brand-mark";
+
+export function Logo({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="flex items-center gap-2.5">
+      <BrandMark className="h-11 w-11 shadow-sm" />
+      {!compact && (
+        <span className="leading-tight">
+          <span className="block text-[1.05rem] font-bold tracking-tight text-ink">
+            {store.name}
+          </span>
+          <span className="block text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-soft">
+            Care essentials
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function SiteHeader({ active }: { active?: "shop" }) {
+  return (
+    <header className="sticky top-0 z-40 border-b border-sand/80 bg-cream/85 backdrop-blur">
+      <div className="mx-auto flex h-[68px] w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="shrink-0">
+          <Logo />
+        </Link>
+        <nav className="hidden items-center gap-1 text-sm font-medium text-ink-soft sm:flex">
+          <Link
+            href="/"
+            className={`rounded-full px-3 py-2 transition hover:bg-white hover:text-ink ${
+              active === "shop" ? "text-brand" : ""
+            }`}
+          >
+            Shop
+          </Link>
+          <Link
+            href="/#how-it-works"
+            className="rounded-full px-3 py-2 transition hover:bg-white hover:text-ink"
+          >
+            How it works
+          </Link>
+          <Link
+            href="/#contact"
+            className="rounded-full px-3 py-2 transition hover:bg-white hover:text-ink"
+          >
+            Contact
+          </Link>
+        </nav>
+        <div className="flex items-center gap-2">
+          <a
+            href={`tel:${store.phone.replace(/\s/g, "")}`}
+            className="btn btn-secondary hidden md:inline-flex"
+          >
+            Call us
+          </a>
+          <Link href="/#products" className="btn btn-primary">
+            Browse shop
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

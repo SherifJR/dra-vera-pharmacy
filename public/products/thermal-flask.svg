@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Green thermal flask">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eaf0ec"/>
+      <stop offset="1" stop-color="#f5efe3"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3f7d68"/>
+      <stop offset="0.5" stop-color="#2c6350"/>
+      <stop offset="1" stop-color="#194435"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#355f50"/>
+      <stop offset="1" stop-color="#1f4337"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="620" cy="150" r="140" fill="#ffffff" opacity="0.45"/>
+  <ellipse cx="400" cy="540" rx="180" ry="24" fill="#b9c3bb" opacity="0.35"/>
+  <rect x="350" y="70" width="100" height="46" rx="16" fill="url(#cap)"/>
+  <rect x="366" y="110" width="68" height="26" rx="8" fill="#7f9a8d"/>
+  <path d="M320 132h160c20 0 36 16 36 36v292c0 34-27 62-61 62H345c-34 0-61-28-61-62V168c0-20 16-36 36-36z" fill="url(#body)"/>
+  <rect x="292" y="170" width="48" height="300" rx="20" fill="#ffffff" opacity="0.1"/>
+  <rect x="330" y="250" width="140" height="140" rx="16" fill="#f5f2e8" opacity="0.95"/>
+  <text x="400" y="296" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" letter-spacing="6" fill="#8a8065">VERA</text>
+  <text x="400" y="332" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#2d4a3e">THERMAL</text>
+  <text x="400" y="358" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#2d4a3e">FLASK</text>
+  <text x="400" y="380" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" letter-spacing="2" fill="#8a8065">750ML</text>
+  <path d="M550 300c0-16 10-24 10-40 0 16 10 24 10 40a10 10 0 0 1-20 0z" fill="#ffffff" opacity="0.35"/>
+  <circle cx="232" cy="340" r="30" fill="#ffffff" opacity="0.4"/>
+</svg>

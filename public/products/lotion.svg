@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Lavender body lotion bottle">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4eff6"/>
+      <stop offset="1" stop-color="#efe8dd"/>
+    </linearGradient>
+    <linearGradient id="bottle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9a4d6"/>
+      <stop offset="0.55" stop-color="#9c82c4"/>
+      <stop offset="1" stop-color="#7861a4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="170" cy="150" r="140" fill="#ffffff" opacity="0.5"/>
+  <ellipse cx="400" cy="532" rx="220" ry="26" fill="#cfc4b4" opacity="0.35"/>
+  <rect x="350" y="92" width="100" height="30" rx="15" fill="#6e5b95"/>
+  <rect x="382" y="118" width="36" height="64" rx="9" fill="#cfc6dd"/>
+  <rect x="404" y="108" width="74" height="16" rx="8" fill="#6e5b95"/>
+  <rect x="286" y="172" width="228" height="332" rx="52" fill="url(#bottle)"/>
+  <rect x="286" y="172" width="64" height="332" rx="52" fill="#ffffff" opacity="0.1"/>
+  <rect x="316" y="258" width="168" height="160" rx="16" fill="#faf6fb"/>
+  <text x="400" y="308" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" letter-spacing="5" fill="#8b7f9c">VERA</text>
+  <path d="M400 322c-10 16-16 28-16 40 0 12 7 20 16 20s16-8 16-20c0-12-6-24-16-40z" fill="#8f78b4"/>
+  <text x="400" y="392" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#3f3550">BODY LOTION</text>
+  <text x="400" y="416" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="2" fill="#8b7f9c">LAVENDER · 400ML</text>
+  <path d="M600 300c0-18 12-26 12-44 0 18 12 26 12 44a12 12 0 0 1-24 0z" fill="#9c82c4" opacity="0.5"/>
+  <path d="M640 340c0-14 9-20 9-34 0 14 9 20 9 34a9 9 0 0 1-18 0z" fill="#9c82c4" opacity="0.3"/>
+  <circle cx="212" cy="330" r="30" fill="#ffffff" opacity="0.4"/>
+</svg>

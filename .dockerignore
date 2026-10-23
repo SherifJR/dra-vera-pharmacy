@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.gitignore
+data
+backups
+public/uploads
+.env
+.env.*
+!.env.example
+DRA-VERA_logo.png
+README.md
+AGENTS.md
+*.log

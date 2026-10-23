@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Essential oil diffuser">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2eef4"/>
+      <stop offset="1" stop-color="#eef0e6"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf7ee"/>
+      <stop offset="1" stop-color="#e4d9c4"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d6a52"/>
+      <stop offset="1" stop-color="#5a4b38"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="610" cy="150" r="140" fill="#ffffff" opacity="0.45"/>
+  <ellipse cx="400" cy="520" rx="200" ry="26" fill="#c3c8ba" opacity="0.35"/>
+  <path d="M400 150c80 0 140 72 140 160 0 92-63 150-140 150s-140-58-140-150c0-88 60-160 140-160z" fill="url(#body)" stroke="#d8cbb4" stroke-width="2"/>
+  <ellipse cx="400" cy="300" rx="96" ry="82" fill="#ffffff" opacity="0.7"/>
+  <text x="400" y="296" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" letter-spacing="6" fill="#a3937a">VERA</text>
+  <path d="M400 312c-9 11-14 21-14 31 0 10 6 17 14 17s14-7 14-17c0-10-5-20-14-31z" fill="#8fae9a"/>
+  <text x="400" y="368" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#a3937a">AROMA DIFFUSER</text>
+  <rect x="300" y="440" width="200" height="46" rx="20" fill="url(#base)"/>
+  <circle cx="424" cy="463" r="5" fill="#e0c58b"/>
+  <path d="M382 214c-18-26 10-44-4-74" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.55" fill="none"/>
+  <path d="M414 196c-14-22 8-36-3-60" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.45" fill="none"/>
+  <path d="M440 224c-10-16 6-26-2-44" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.35" fill="none"/>
+  <circle cx="222" cy="300" r="26" fill="#ffffff" opacity="0.4"/>
+</svg>

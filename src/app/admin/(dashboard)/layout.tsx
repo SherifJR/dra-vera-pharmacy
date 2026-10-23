@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { logoutAction } from "@/app/actions/auth";
+import { AdminNav } from "@/components/admin-nav";
+import { BrandMark } from "@/components/brand-mark";
+import { requireAdmin } from "@/lib/session";
+import { store } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Admin" };
+
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  const username = await requireAdmin();
+
+  return (
+    <div className="min-h-screen bg-cream lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-sand bg-cream-soft p-5 lg:flex">
+        <Link href="/admin" className="flex items-center gap-2.5">
+          <BrandMark className="h-10 w-10" />
+          <span className="leading-tight">
+            <span className="block text-sm font-bold text-ink">{store.name}</span>
+            <span className="block text-[0.65rem] font-medium uppercase tracking-[0.16em] text-ink-soft">
+              Staff panel
+            </span>
+          </span>
+        </Link>
+
+        <AdminNav />
+
+        <div className="mt-auto space-y-3 border-t border-sand pt-4">
+          <div className="rounded-xl bg-white px-3 py-2.5">
+            <p className="text-[0.65rem] uppercase tracking-[0.14em] text-ink-soft">
+              Signed in as
+            </p>
+            <p className="mt-0.5 truncate text-sm font-semibold text-ink">
+              {username}
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="block rounded-xl px-3 py-2 text-sm text-ink-soft transition hover:bg-white hover:text-ink"
+          >
+            View storefront ↗
+          </Link>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-[#a33b33] transition hover:bg-[#fbeeed]"
+            >
+              Sign out
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-sand bg-cream/90 px-4 py-3 backdrop-blur lg:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <Link href="/admin" className="flex items-center gap-2">
+              <BrandMark className="h-8 w-8" />
+              <span className="text-sm font-bold text-ink">{store.name}</span>
+            </Link>
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="rounded-full border border-sand bg-white px-3 py-1.5 text-xs font-semibold text-[#a33b33]"
+              >
+                Sign out
+              </button>
+            </form>
+          </div>
+          <div className="mt-3">
+            <AdminNav mobile />
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-10">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

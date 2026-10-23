@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
 
-mkdir -p /app/backups
-chown -R nextjs:nodejs /app/backups
-chmod 775 /app/backups
+if mkdir -p /app/backups 2>/dev/null; then
+  chown -R nextjs:nodejs /app/backups 2>/dev/null || true
+  chmod 775 /app/backups 2>/dev/null || true
+fi
 
 exec gosu nextjs "$@"

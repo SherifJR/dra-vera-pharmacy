@@ -80,8 +80,8 @@ const schemaSql = `
   ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'customer';
   ALTER TABLE users ALTER COLUMN password_hash SET DEFAULT '';
 
-  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (email) WHERE email IS NOT NULL;
-  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users (google_sub) WHERE google_sub IS NOT NULL;
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_unique ON users (email) WHERE email IS NOT NULL;
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub_unique ON users (google_sub) WHERE google_sub IS NOT NULL;
 
   CREATE TABLE IF NOT EXISTS categories (
     id SERIAL PRIMARY KEY,
@@ -112,7 +112,6 @@ const schemaSql = `
     customer_name TEXT NOT NULL,
     customer_phone TEXT NOT NULL,
     customer_email TEXT NOT NULL DEFAULT '',
-    address TEXT NOT NULL DEFAULT '',
     notes TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'pending'
       CHECK (status IN ('pending', 'completed', 'cancelled')),
@@ -195,7 +194,6 @@ async function initialize(pool: Pool): Promise<void> {
     await client.query("SELECT pg_advisory_xact_lock(738291)");
     await client.query(schemaSql);
 
-    // Preserve categories that existed before categories were managed in admin.
     await client.query(
       `INSERT INTO categories (name)
        SELECT DISTINCT category FROM products WHERE category <> ''
@@ -206,13 +204,12 @@ async function initialize(pool: Pool): Promise<void> {
     const adminPassword = process.env.ADMIN_PASSWORD;
 
     if (adminPassword) {
-      // Migrate the original username-only admin row to the email login.
       await client.query(
         `UPDATE users
          SET email = $1, role = 'admin',
              name = CASE WHEN name = '' THEN 'Administrator' ELSE name END,
              username = $1
-         WHERE username = 'admin' AND email IS NULL
+         WHERE username = 'admin'
            AND NOT EXISTS (SELECT 1 FROM users WHERE email = $1)`,
         [adminEmail],
       );
@@ -220,9 +217,13 @@ async function initialize(pool: Pool): Promise<void> {
       await client.query(
         `INSERT INTO users (username, email, name, role, password_hash)
          VALUES ($1, $1, 'Administrator', 'admin', $2)
-         ON CONFLICT (email) DO UPDATE
-         SET role = 'admin', password_hash = EXCLUDED.password_hash,
-             username = EXCLUDED.username`,
+         ON CONFLICT DO NOTHING`,
+        [adminEmail, hashPassword(adminPassword)],
+      );
+
+      await client.query(
+        `UPDATE users SET role = 'admin', password_hash = $2
+         WHERE email = $1`,
         [adminEmail, hashPassword(adminPassword)],
       );
     }

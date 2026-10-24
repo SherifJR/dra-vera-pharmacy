@@ -15,7 +15,4 @@ scaling:
 health_check:
   type: http
   http_path: "/"
-  interval_in_seconds: 60
-  timeout_in_seconds: 10
-  unhealthy_threshold: 5
-  healthy_threshold: 2
+  interval_in_seconds: 30

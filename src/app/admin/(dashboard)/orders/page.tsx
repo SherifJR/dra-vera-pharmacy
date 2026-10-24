@@ -69,8 +69,7 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
             Orders &amp; bookings
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Confirm orders, mark them completed or cancel them. Completing a
-            request reduces stock automatically.
+            Confirm orders/complete bookings. Completing reduces stock and records sale.
           </p>
         </div>
         <div className="rounded-2xl border border-accent/30 bg-accent-soft/60 px-4 py-3 text-sm">
@@ -162,11 +161,6 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
                       {order.customer_email && (
                         <p className="text-[0.68rem] text-ink-soft">
                           {order.customer_email}
-                        </p>
-                      )}
-                      {order.address && (
-                        <p className="mt-1 max-w-[200px] text-[0.68rem] leading-snug text-ink-soft">
-                          {order.address}
                         </p>
                       )}
                       {order.notes && (

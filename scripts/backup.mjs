@@ -27,11 +27,11 @@ await fs.mkdir(backupsDir, { recursive: true });
 await client.connect();
 
 try {
-  const users = await client.query(
-    "SELECT id, username, password_hash, created_at FROM users ORDER BY id",
-  );
+  const users = await client.query("SELECT * FROM users ORDER BY id");
+  const categories = await client.query("SELECT * FROM categories ORDER BY id");
   const products = await client.query("SELECT * FROM products ORDER BY id");
   const orders = await client.query("SELECT * FROM orders ORDER BY id");
+  const sales = await client.query("SELECT * FROM sales ORDER BY id");
   const images = await client.query(
     "SELECT id, mime, encode(data, 'base64') AS data, created_at FROM images ORDER BY id",
   );
@@ -39,8 +39,10 @@ try {
   const payload = {
     exportedAt: new Date().toISOString(),
     users: users.rows,
+    categories: categories.rows,
     products: products.rows,
     orders: orders.rows,
+    sales: sales.rows,
     images: images.rows,
   };
 

@@ -20,7 +20,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function SiteHeader({ active }: { active?: "shop" }) {
+export function SiteHeader({ active }: { active?: "shop" | "cart" }) {
   return (
     <header className="sticky top-0 z-40 border-b border-sand/80 bg-cream/85 backdrop-blur">
       <div className="mx-auto flex h-[68px] w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -35,6 +35,20 @@ export function SiteHeader({ active }: { active?: "shop" }) {
             }`}
           >
             Shop
+          </Link>
+          <Link
+            href="/cart"
+            className={`rounded-full px-3 py-2 transition hover:bg-white hover:text-ink ${
+              active === "cart" ? "text-brand" : ""
+            }`}
+          >
+            Cart
+          </Link>
+          <Link
+            href="/account"
+            className="rounded-full px-3 py-2 transition hover:bg-white hover:text-ink"
+          >
+            My account
           </Link>
           <Link
             href="/#how-it-works"
@@ -56,8 +70,8 @@ export function SiteHeader({ active }: { active?: "shop" }) {
           >
             Call us
           </a>
-          <Link href="/#products" className="btn btn-primary">
-            Browse shop
+          <Link href="/cart" className="btn btn-primary">
+            Cart
           </Link>
         </div>
       </div>

@@ -49,7 +49,7 @@ export function ProductCard({ product }: { product: ProductWithAvailability }) {
                 : "btn-primary"
             }`}
           >
-            {soldOut ? "Book now" : "View & order"}
+            {soldOut ? "Book now" : "Add to cart"}
           </Link>
         </div>
       </div>

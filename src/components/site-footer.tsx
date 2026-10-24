@@ -16,9 +16,8 @@ export function SiteFooter() {
 
         <div className="space-y-3 text-sm">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-soft">
-            Visit us
+            Contact
           </p>
-          <p className="text-ink-soft">{store.address}</p>
           <p className="text-ink-soft">{store.phone}</p>
         </div>
 
@@ -30,6 +29,11 @@ export function SiteFooter() {
             <li>
               <Link href="/" className="hover:text-brand">
                 Shop products
+              </Link>
+            </li>
+            <li>
+              <Link href="/cart" className="hover:text-brand">
+                Cart
               </Link>
             </li>
             <li>

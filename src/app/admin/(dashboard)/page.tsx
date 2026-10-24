@@ -41,6 +41,12 @@ export default async function AdminDashboardPage() {
       hint: "Restock & notify",
       tone: "bg-[#efe6f7] text-[#6d4b8f]",
     },
+    {
+      label: "Customers",
+      value: stats.customers.toString(),
+      hint: "Signed in with Google",
+      tone: "bg-[#e4f2e9] text-[#1c6b4a]",
+    },
   ];
 
   return (
@@ -54,24 +60,26 @@ export default async function AdminDashboardPage() {
             Welcome back
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Here is what is happening in your shop right now.
+            Manage categories, products, orders/bookings, customers and sales.
           </p>
         </div>
-        <Link href="/admin/products/new" className="btn btn-primary">
-          + Add product
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/categories" className="btn btn-secondary">
+            Categories
+          </Link>
+          <Link href="/admin/products/new" className="btn btn-primary">
+            + Add product
+          </Link>
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {cards.map((card) => (
           <div key={card.label} className="card p-5">
             <div className="flex items-start justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
                 {card.label}
               </p>
-              <span className={`rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${card.tone}`}>
-                live
-              </span>
             </div>
             <p className="mt-3 text-3xl font-bold tracking-tight text-ink">
               {card.value}
@@ -95,8 +103,7 @@ export default async function AdminDashboardPage() {
 
           {recentOrders.length === 0 ? (
             <p className="px-5 py-12 text-center text-sm text-ink-soft">
-              No orders or bookings yet. They will appear here as soon as a
-              customer sends a request.
+              No orders or bookings yet.
             </p>
           ) : (
             <ul className="divide-y divide-sand/70">
@@ -143,8 +150,11 @@ export default async function AdminDashboardPage() {
               {formatPrice(stats.completedRevenue)}
             </p>
             <p className="mt-1 text-xs text-ink-soft">
-              From completed orders and bookings.
+              From recorded sales.
             </p>
+            <Link href="/admin/sales" className="mt-3 inline-flex text-xs font-semibold text-brand hover:underline">
+              View sales →
+            </Link>
           </section>
 
           <section className="card overflow-hidden">

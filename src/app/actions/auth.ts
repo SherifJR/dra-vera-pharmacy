@@ -4,7 +4,7 @@ import { ensureDb } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import {
   clearAdminCookie,
-  createSessionToken,
+  clearCustomerCookie,
   setAdminCookie,
 } from "@/lib/session";
 import { redirect } from "next/navigation";
@@ -15,31 +15,38 @@ export async function loginAction(
   _prevState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  const username = String(formData.get("username") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (!username || !password) {
-    return { error: "Please enter your username and password." };
+  if (!email || !password) {
+    return { error: "Please enter your email and password." };
   }
 
   const pool = await ensureDb();
   const { rows } = await pool.query(
-    "SELECT username, password_hash FROM users WHERE username = $1",
-    [username],
+    `SELECT id, email, password_hash
+     FROM users
+     WHERE lower(email) = $1 AND role = 'admin'`,
+    [email],
   );
   const user = rows[0] as
-    | { username: string; password_hash: string }
+    | { id: number; email: string; password_hash: string }
     | undefined;
 
   if (!user || !verifyPassword(password, user.password_hash)) {
-    return { error: "Incorrect username or password." };
+    return { error: "Incorrect email or password." };
   }
 
-  await setAdminCookie(createSessionToken(user.username));
+  await setAdminCookie({ id: user.id, email: user.email });
   redirect("/admin");
 }
 
 export async function logoutAction(): Promise<void> {
   await clearAdminCookie();
   redirect("/admin/login");
+}
+
+export async function customerLogoutAction(): Promise<void> {
+  await clearCustomerCookie();
+  redirect("/");
 }

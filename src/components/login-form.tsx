@@ -25,23 +25,23 @@ export function LoginForm() {
           Staff sign in
         </h1>
         <p className="mt-1.5 text-sm text-ink-soft">
-          Manage products, stock, orders and bookings.
+          Manage products, stock, orders, bookings, customers and sales.
         </p>
 
         <form action={formAction} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="username" className="label">
-              Username
+            <label htmlFor="email" className="label">
+              Email
             </label>
             <input
-              id="username"
-              name="username"
-              type="text"
-              autoComplete="username"
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
               required
               autoFocus
               className="field"
-              placeholder="admin"
+              placeholder="admin@gmail.com"
             />
           </div>
           <div>

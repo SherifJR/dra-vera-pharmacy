@@ -1,26 +1,41 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeNextPath } from "./redirect";
 
-const COOKIE_NAME = "pharmacy_admin";
-const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+const ADMIN_COOKIE = "pharmacy_admin";
+const CUSTOMER_COOKIE = "pharmacy_customer";
+const MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const secret = process.env.SESSION_SECRET || "dev-only-secret-change-me";
-const secureCookie = process.env.COOKIE_SECURE
+
+export const COOKIE_SECURE = process.env.COOKIE_SECURE
   ? process.env.COOKIE_SECURE === "true"
   : process.env.NODE_ENV === "production";
+
+type Role = "admin" | "customer";
+
+type TokenPayload = {
+  uid: number;
+  role: Role;
+  email?: string;
+  exp: number;
+};
+
+export type AdminSession = {
+  id: number;
+  email: string;
+};
 
 function sign(payload: string): string {
   return createHmac("sha256", secret).update(payload).digest("base64url");
 }
 
-export function createSessionToken(username: string): string {
-  const payload = Buffer.from(
-    JSON.stringify({ u: username, exp: Date.now() + MAX_AGE_SECONDS * 1000 }),
-  ).toString("base64url");
-  return `${payload}.${sign(payload)}`;
+function createToken(payload: TokenPayload): string {
+  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${encoded}.${sign(encoded)}`;
 }
 
-function verifySessionToken(token: string): { u: string } | null {
+function verifyToken(token: string): TokenPayload | null {
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return null;
 
@@ -31,39 +46,98 @@ function verifySessionToken(token: string): { u: string } | null {
 
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString());
-    if (typeof data.u !== "string" || typeof data.exp !== "number") return null;
+    if (
+      typeof data.uid !== "number" ||
+      (data.role !== "admin" && data.role !== "customer") ||
+      typeof data.exp !== "number"
+    ) {
+      return null;
+    }
     if (data.exp < Date.now()) return null;
-    return { u: data.u };
+    return data as TokenPayload;
   } catch {
     return null;
   }
 }
 
-export async function getCurrentAdmin(): Promise<string | null> {
+async function readCookie(name: string): Promise<TokenPayload | null> {
   const store = await cookies();
-  const token = store.get(COOKIE_NAME)?.value;
+  const token = store.get(name)?.value;
   if (!token) return null;
-  return verifySessionToken(token)?.u ?? null;
+  return verifyToken(token);
 }
 
-export async function requireAdmin(): Promise<string> {
-  const username = await getCurrentAdmin();
-  if (!username) redirect("/admin/login");
-  return username;
-}
-
-export async function setAdminCookie(token: string): Promise<void> {
+async function writeCookie(name: string, token: string): Promise<void> {
   const store = await cookies();
-  store.set(COOKIE_NAME, token, {
+  store.set(name, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: secureCookie,
+    secure: COOKIE_SECURE,
     path: "/",
     maxAge: MAX_AGE_SECONDS,
   });
 }
 
-export async function clearAdminCookie(): Promise<void> {
+async function deleteCookie(name: string): Promise<void> {
   const store = await cookies();
-  store.delete(COOKIE_NAME);
+  store.delete(name);
+}
+
+export async function getCurrentAdmin(): Promise<AdminSession | null> {
+  const data = await readCookie(ADMIN_COOKIE);
+  if (!data || data.role !== "admin" || !data.email) return null;
+  return { id: data.uid, email: data.email };
+}
+
+export async function requireAdmin(): Promise<AdminSession> {
+  const admin = await getCurrentAdmin();
+  if (!admin) redirect("/admin/login");
+  return admin;
+}
+
+export async function setAdminCookie(admin: AdminSession): Promise<void> {
+  await writeCookie(
+    ADMIN_COOKIE,
+    createToken({
+      uid: admin.id,
+      role: "admin",
+      email: admin.email,
+      exp: Date.now() + MAX_AGE_SECONDS * 1000,
+    }),
+  );
+}
+
+export async function clearAdminCookie(): Promise<void> {
+  await deleteCookie(ADMIN_COOKIE);
+}
+
+export async function getCurrentCustomerId(): Promise<number | null> {
+  const data = await readCookie(CUSTOMER_COOKIE);
+  if (!data || data.role !== "customer") return null;
+  return data.uid;
+}
+
+export async function requireCustomer(
+  nextPath = "/account",
+): Promise<number> {
+  const id = await getCurrentCustomerId();
+  if (!id) {
+    redirect(`/account/login?next=${encodeURIComponent(safeNextPath(nextPath))}`);
+  }
+  return id;
+}
+
+export async function setCustomerCookie(userId: number): Promise<void> {
+  await writeCookie(
+    CUSTOMER_COOKIE,
+    createToken({
+      uid: userId,
+      role: "customer",
+      exp: Date.now() + MAX_AGE_SECONDS * 1000,
+    }),
+  );
+}
+
+export async function clearCustomerCookie(): Promise<void> {
+  await deleteCookie(CUSTOMER_COOKIE);
 }

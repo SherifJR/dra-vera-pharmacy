@@ -17,6 +17,18 @@ const items = [
     ),
   },
   {
+    href: "/admin/categories",
+    label: "Categories",
+    icon: (
+      <path
+        d="M4 6h16M4 12h16M4 18h10"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    ),
+  },
+  {
     href: "/admin/products",
     label: "Products",
     icon: (
@@ -34,6 +46,32 @@ const items = [
     icon: (
       <path
         d="M7 4h10a1 1 0 0 1 1 1v15l-3-2-3 2-3-2-3 2V5a1 1 0 0 1 1-1Zm2 5h6M9 13h6"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    ),
+  },
+  {
+    href: "/admin/customers",
+    label: "Customers",
+    icon: (
+      <circle
+        cx="12"
+        cy="9"
+        r="3"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+    ),
+  },
+  {
+    href: "/admin/sales",
+    label: "Successful sales",
+    icon: (
+      <path
+        d="M9 12l2 2 4-4M7 20h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin" };
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  const username = await requireAdmin();
+  const admin = await requireAdmin();
 
   return (
     <div className="min-h-screen bg-cream lg:flex">
@@ -33,7 +33,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               Signed in as
             </p>
             <p className="mt-0.5 truncate text-sm font-semibold text-ink">
-              {username}
+              {admin.email}
             </p>
           </div>
           <Link

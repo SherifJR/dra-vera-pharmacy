@@ -44,7 +44,7 @@ export default async function AdminDashboardPage() {
     {
       label: "Customers",
       value: stats.customers.toString(),
-      hint: "Signed in with Google",
+      hint: "Registered customers",
       tone: "bg-[#e4f2e9] text-[#1c6b4a]",
     },
   ];

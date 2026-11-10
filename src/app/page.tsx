@@ -47,8 +47,8 @@ export default async function Home({ searchParams }: HomeProps) {
                 <span className="text-brand">thoughtfully stocked.</span>
               </h1>
               <p className="mt-5 max-w-md text-[1.02rem] leading-relaxed text-ink-soft">
-                Browse by category, add to cart, and checkout. Order in stock items
-                or book anything sold out — we will contact you by phone.
+                Browse by category and order in-stock items directly, or book
+                anything sold out. Prefer to shop several items? Use the cart.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -60,9 +60,8 @@ export default async function Home({ searchParams }: HomeProps) {
                 </Link>
               </div>
 
-              <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-sand pt-6 text-sm">
+              <dl className="mt-9 grid max-w-sm grid-cols-2 gap-4 border-t border-sand pt-6 text-sm">
                 {[
-                  ["Cash", "on delivery"],
                   ["Live", "stock counts"],
                   ["Booking", "for sold out"],
                 ].map(([title, sub]) => (
@@ -196,77 +195,6 @@ export default async function Home({ searchParams }: HomeProps) {
           )}
         </section>
 
-        <section
-          id="how-it-works"
-          className="mx-auto mt-20 w-full max-w-6xl scroll-mt-24 px-4 sm:px-6"
-        >
-          <div className="rounded-[1.6rem] border border-sand bg-cream-soft p-6 sm:p-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
-              Simple by design
-            </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              How to order
-            </h2>
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {[
-                {
-                  step: "01",
-                  title: "Browse categories",
-                  body: "Shop by category with live stock shown on each product.",
-                },
-                {
-                  step: "02",
-                  title: "Add to cart & checkout",
-                  body: "Sign in with Google, add items, and send your request from the cart.",
-                },
-                {
-                  step: "03",
-                  title: "Order or book",
-                  body: "Available items become orders. Out of stock items become bookings — we contact you by phone.",
-                },
-              ].map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-2xl border border-sand bg-white p-5"
-                >
-                  <span className="text-xs font-bold tracking-[0.2em] text-accent">
-                    {item.step}
-                  </span>
-                  <h3 className="mt-3 font-semibold text-ink">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                    {item.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto mt-10 w-full max-w-6xl px-4 sm:px-6">
-          <div className="relative overflow-hidden rounded-[1.6rem] bg-brand px-6 py-10 text-white sm:px-10">
-            <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
-            <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="max-w-xl">
-                <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  Need something not listed?
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-white/80">
-                  Message us on WhatsApp at {store.phone}.
-                </p>
-              </div>
-              <a
-                href={whatsappLink(
-                  "Hello! I would like to ask about a product that is not on the website.",
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className="btn shrink-0 bg-white px-6 py-3 text-brand hover:bg-cream"
-              >
-                Chat on WhatsApp
-              </a>
-            </div>
-          </div>
-        </section>
       </main>
 
       <SiteFooter />

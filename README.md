@@ -9,8 +9,9 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS and PostgreSQL.
 ## Features
 
 - Product storefront with categories, search, prices and live availability
-- Order form for in-stock products (cash on delivery / pickup)
+- Order in-stock products directly or book sold-out items
 - Booking requests for sold-out products
+- Customer accounts with email + password or Google sign-in
 - Admin login with username + password (scrypt hashes, signed session cookie)
 - Admin dashboard: stats, recent requests, low-stock list
 - Product management: create, edit, hide/show, delete or archive
@@ -44,11 +45,11 @@ The default `DATABASE_URL` in `.env` matches that container. Then:
 npm run dev
 ```
 
-Open http://localhost:3000. The first request creates the tables and seeds 8
-sample products and one admin user from `ADMIN_USERNAME` / `ADMIN_PASSWORD`
-(default `admin` / `pharmacy123`).
+Open http://localhost:3000. The first request creates the tables and seeds
+one admin user from `ADMIN_USERNAME` / `ADMIN_PASSWORD` when those variables
+are set.
 
-Staff area: http://localhost:3000/admin
+Admin area: http://localhost:3000/admin (sign in from the normal sign-in page with the admin email/username and password)
 
 ## Change the admin password
 
@@ -56,7 +57,7 @@ Either set `ADMIN_USERNAME` and `ADMIN_PASSWORD` before the database is first
 created, or create/reset an admin at any time:
 
 ```bash
-npm run create-admin -- myuser "a-strong-password"
+node --env-file=.env scripts/create-admin.mjs myuser "a-strong-password"
 ```
 
 With Docker Compose, run it inside the app container:

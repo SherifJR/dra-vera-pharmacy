@@ -17,13 +17,13 @@ type Role = "admin" | "customer";
 type TokenPayload = {
   uid: number;
   role: Role;
-  email?: string;
+  username?: string;
   exp: number;
 };
 
 export type AdminSession = {
   id: number;
-  email: string;
+  username: string;
 };
 
 function sign(payload: string): string {
@@ -85,13 +85,13 @@ async function deleteCookie(name: string): Promise<void> {
 
 export async function getCurrentAdmin(): Promise<AdminSession | null> {
   const data = await readCookie(ADMIN_COOKIE);
-  if (!data || data.role !== "admin" || !data.email) return null;
-  return { id: data.uid, email: data.email };
+  if (!data || data.role !== "admin" || !data.username) return null;
+  return { id: data.uid, username: data.username };
 }
 
 export async function requireAdmin(): Promise<AdminSession> {
   const admin = await getCurrentAdmin();
-  if (!admin) redirect("/admin/login");
+  if (!admin) redirect("/account/login?next=/admin");
   return admin;
 }
 
@@ -101,7 +101,7 @@ export async function setAdminCookie(admin: AdminSession): Promise<void> {
     createToken({
       uid: admin.id,
       role: "admin",
-      email: admin.email,
+      username: admin.username,
       exp: Date.now() + MAX_AGE_SECONDS * 1000,
     }),
   );

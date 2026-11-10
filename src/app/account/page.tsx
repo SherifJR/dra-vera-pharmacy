@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { requireCustomer } from "@/lib/session";
 import { getCustomer, listOrders } from "@/lib/data";
 import { customerLogoutAction } from "@/app/actions/auth";
-import { cancelMyOrderAction } from "@/app/actions/orders";
+import { CancelOrderButton } from "@/components/cancel-order-button";
 import { formatDate, formatPrice } from "@/lib/format";
 
 export const metadata = { title: "My account" };
@@ -44,10 +44,7 @@ export default async function AccountPage() {
                     <div className="flex items-center gap-3">
                       <p className="text-sm font-semibold text-ink">{formatPrice(order.quantity * order.product_price)}</p>
                       {order.status === "pending" && (
-                        <form action={cancelMyOrderAction}>
-                          <input type="hidden" name="id" value={order.id} />
-                          <button className="rounded-full border border-[#e7c4c1] px-3 py-1 text-xs font-semibold text-[#a33b33]">Cancel</button>
-                        </form>
+                        <CancelOrderButton id={order.id} />
                       )}
                     </div>
                   </div>

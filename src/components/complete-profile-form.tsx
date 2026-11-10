@@ -17,7 +17,7 @@ export function CompleteProfileForm({ name, next }: { name: string; next: string
       </div>
       <div>
         <label className="label">Phone number</label>
-        <input name="phone" required className="field" placeholder="01019775802" />
+        <input name="phone" required className="field" />
       </div>
       {state.error && <p className="text-sm text-[#a33b33]">{state.error}</p>}
       <button disabled={pending} className="btn btn-primary w-full">{pending ? "Saving…" : "Save and continue"}</button>

@@ -107,16 +107,19 @@ export async function GET(request: NextRequest) {
     return fail(request, "email_unverified");
   }
 
-  const adminEmail = (process.env.ADMIN_EMAIL || "admin@gmail.com")
-    .trim()
-    .toLowerCase();
-  if (email === adminEmail) {
-    return fail(request, "admin_use_staff");
-  }
-
   const name = (profile.name || email.split("@")[0]).slice(0, 80);
   const avatar = profile.picture?.slice(0, 500) || null;
   const pool = await ensureDb();
+
+  const adminMatch = await pool.query(
+    `SELECT 1 FROM users
+     WHERE role = 'admin' AND (lower(email) = $1 OR lower(username) = $1)
+     LIMIT 1`,
+    [email],
+  );
+  if (adminMatch.rows[0]) {
+    return fail(request, "admin_use_staff");
+  }
 
   const existing = await pool.query<{
     id: number;

@@ -46,7 +46,7 @@ export default async function AdminCategoriesPage() {
       </div>
       <div className="card p-5">
         <form action={addCategory} className="flex flex-wrap gap-2">
-          <input name="name" placeholder="e.g. Skin care" className="field sm:w-72" required />
+          <input name="name" className="field sm:w-72" required />
           <button className="btn btn-primary">Add category</button>
         </form>
       </div>

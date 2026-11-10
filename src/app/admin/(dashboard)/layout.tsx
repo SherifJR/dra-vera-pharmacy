@@ -33,7 +33,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               Signed in as
             </p>
             <p className="mt-0.5 truncate text-sm font-semibold text-ink">
-              {admin.email}
+              {admin.username}
             </p>
           </div>
           <Link

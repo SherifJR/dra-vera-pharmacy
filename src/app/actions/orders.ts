@@ -37,7 +37,7 @@ export async function checkoutAction(
   if (!userId) {
     return {
       status: "error",
-      error: "Please sign in with Google before checking out.",
+      error: "Please sign in before checking out.",
       requiresSignIn: true,
     };
   }

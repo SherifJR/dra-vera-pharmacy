@@ -200,32 +200,35 @@ async function initialize(pool: Pool): Promise<void> {
        ON CONFLICT (name) DO NOTHING`,
     );
 
-    const adminEmail = (process.env.ADMIN_EMAIL || "admin@gmail.com").trim().toLowerCase();
+    const adminUsername = (
+      process.env.ADMIN_USERNAME ||
+      process.env.ADMIN_EMAIL ||
+      "admin"
+    ).trim();
     const adminPassword = process.env.ADMIN_PASSWORD;
 
     if (adminPassword) {
-      await client.query(
-        `UPDATE users
-         SET email = $1, role = 'admin',
-             name = CASE WHEN name = '' THEN 'Administrator' ELSE name END,
-             username = $1
-         WHERE username = 'admin'
-           AND NOT EXISTS (SELECT 1 FROM users WHERE email = $1)`,
-        [adminEmail],
+      const passwordHash = hashPassword(adminPassword);
+      const existingAdmin = await client.query<{ id: number }>(
+        "SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1",
       );
 
-      await client.query(
-        `INSERT INTO users (username, email, name, role, password_hash)
-         VALUES ($1, $1, 'Administrator', 'admin', $2)
-         ON CONFLICT DO NOTHING`,
-        [adminEmail, hashPassword(adminPassword)],
-      );
-
-      await client.query(
-        `UPDATE users SET role = 'admin', password_hash = $2
-         WHERE email = $1`,
-        [adminEmail, hashPassword(adminPassword)],
-      );
+      if (existingAdmin.rows[0]) {
+        await client.query(
+          `UPDATE users
+           SET username = $1, email = NULL, role = 'admin', password_hash = $2
+           WHERE id = $3`,
+          [adminUsername, passwordHash, existingAdmin.rows[0].id],
+        );
+      } else {
+        await client.query(
+          `INSERT INTO users (username, email, name, role, password_hash)
+           VALUES ($1, NULL, 'Administrator', 'admin', $2)
+           ON CONFLICT (username) DO UPDATE
+             SET role = 'admin', password_hash = EXCLUDED.password_hash`,
+          [adminUsername, passwordHash],
+        );
+      }
     }
 
     await client.query("COMMIT");

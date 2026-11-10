@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   saveProductAction,
   type ProductFormState,
@@ -22,6 +22,20 @@ export function ProductForm({
     saveProductAction,
     initialState,
   );
+
+  const initialCategory = product?.category ?? "";
+  const hasKnownCategory = categories.includes(initialCategory);
+  const [category, setCategory] = useState(
+    hasKnownCategory
+      ? initialCategory
+      : initialCategory
+        ? "__other"
+        : categories[0] ?? "__other",
+  );
+  const [customCategory, setCustomCategory] = useState(
+    hasKnownCategory ? "" : initialCategory,
+  );
+  const resolvedCategory = category === "__other" ? customCategory : category;
 
   return (
     <form action={formAction} className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -47,7 +61,6 @@ export function ProductForm({
                 required
                 maxLength={120}
                 defaultValue={product?.name ?? ""}
-                placeholder="e.g. Rose &amp; Shea Hand Soap"
                 className="field"
               />
             </div>
@@ -57,21 +70,31 @@ export function ProductForm({
                 <label htmlFor="category" className="label">
                   Category
                 </label>
-                <input
+                <select
                   id="category"
-                  name="category"
-                  type="text"
-                  list="category-options"
-                  maxLength={60}
-                  defaultValue={product?.category ?? ""}
-                  placeholder="Soaps"
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
                   className="field"
-                />
-                <datalist id="category-options">
-                  {categories.map((category) => (
-                    <option key={category} value={category} />
+                >
+                  {categories.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
                   ))}
-                </datalist>
+                  <option value="__other">Other / new category…</option>
+                </select>
+                <input type="hidden" name="category" value={resolvedCategory} />
+                {category === "__other" && (
+                  <input
+                    type="text"
+                    value={customCategory}
+                    onChange={(event) => setCustomCategory(event.target.value)}
+                    maxLength={60}
+                    required
+                    aria-label="New category name"
+                    className="field mt-2"
+                  />
+                )}
               </div>
               <div>
                 <label htmlFor="price" className="label">
@@ -85,7 +108,6 @@ export function ProductForm({
                   step="0.01"
                   required
                   defaultValue={product?.price ?? ""}
-                  placeholder="0"
                   className="field"
                 />
               </div>
@@ -101,7 +123,6 @@ export function ProductForm({
                 rows={4}
                 maxLength={2000}
                 defaultValue={product?.description ?? ""}
-                placeholder="What is it, what is it for, and how big is it?"
                 className="field resize-y"
               />
             </div>
@@ -179,7 +200,6 @@ export function ProductForm({
                 name="imageUrl"
                 type="url"
                 maxLength={500}
-                placeholder="https://…"
                 className="field"
               />
             </div>

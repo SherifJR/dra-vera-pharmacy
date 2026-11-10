@@ -37,20 +37,28 @@ export function ProductCard({ product }: { product: ProductWithAvailability }) {
           {product.description}
         </p>
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-1">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           <span className="text-[1.02rem] font-bold tracking-tight text-ink">
             {formatPrice(product.price)}
           </span>
-          <Link
-            href={`/products/${product.id}`}
-            className={`btn px-4 py-2 text-[0.8rem] ${
-              soldOut
-                ? "border border-accent/40 bg-accent-soft text-[#8a5a12] hover:bg-accent/20"
-                : "btn-primary"
-            }`}
-          >
-            {soldOut ? "Book now" : "Add to cart"}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/products/${product.id}`}
+              className="btn btn-secondary px-3.5 py-2 text-[0.8rem]"
+            >
+              View
+            </Link>
+            <Link
+              href={`/products/${product.id}#order`}
+              className={`btn px-3.5 py-2 text-[0.8rem] ${
+                soldOut
+                  ? "border border-accent/40 bg-accent-soft text-[#8a5a12] hover:bg-accent/20"
+                  : "btn-primary"
+              }`}
+            >
+              {soldOut ? "Book" : "Order"}
+            </Link>
+          </div>
         </div>
       </div>
     </article>

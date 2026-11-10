@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { store } from "@/lib/store";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
 
 export const metadata: Metadata = {
   title: {
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <WhatsAppFloat />
+      </body>
     </html>
   );
 }

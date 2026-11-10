@@ -1,13 +1,16 @@
 import { Client } from "pg";
 import { randomBytes, scryptSync } from "node:crypto";
 
-const [emailArg, password] = process.argv.slice(2);
-const email = (emailArg || process.env.ADMIN_EMAIL || "admin@gmail.com")
-  .trim()
-  .toLowerCase();
+const [usernameArg, password] = process.argv.slice(2);
+const username = (
+  usernameArg ||
+  process.env.ADMIN_USERNAME ||
+  process.env.ADMIN_EMAIL ||
+  "admin"
+).trim();
 
 if (!password) {
-  console.error("Usage: npm run create-admin -- <email> <password>");
+  console.error("Usage: npm run create-admin -- <username> <password>");
   process.exit(1);
 }
 
@@ -55,15 +58,28 @@ try {
     );
   `);
 
-  await client.query(
-    `INSERT INTO users (username, email, name, role, password_hash)
-     VALUES ($1, $1, 'Administrator', 'admin', $2)
-     ON CONFLICT (email) DO UPDATE SET role = 'admin', password_hash = EXCLUDED.password_hash,
-       username = EXCLUDED.username`,
-    [email, stored],
+  const existing = await client.query(
+    "SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1",
   );
 
-  console.log(`Admin "${email}" is ready. You can sign in at /admin/login with email + password.`);
+  if (existing.rows[0]) {
+    await client.query(
+      `UPDATE users
+       SET username = $1, email = NULL, role = 'admin', password_hash = $2
+       WHERE id = $3`,
+      [username, stored, existing.rows[0].id],
+    );
+  } else {
+    await client.query(
+      `INSERT INTO users (username, email, name, role, password_hash)
+       VALUES ($1, NULL, 'Administrator', 'admin', $2)
+       ON CONFLICT (username) DO UPDATE
+         SET role = 'admin', password_hash = EXCLUDED.password_hash`,
+      [username, stored],
+    );
+  }
+
+  console.log(`Admin "${username}" is ready. Sign in at /account/login with username + password.`);
 } finally {
   await client.end();
 }

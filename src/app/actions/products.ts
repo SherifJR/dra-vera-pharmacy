@@ -58,6 +58,13 @@ export async function saveProductAction(
 
   const pool = await ensureDb();
 
+  if (category && category !== "Other") {
+    await pool.query(
+      "INSERT INTO categories (name) VALUES ($1) ON CONFLICT (name) DO NOTHING",
+      [category],
+    );
+  }
+
   if (id && Number.isInteger(id)) {
     const { rows } = await pool.query("SELECT id FROM products WHERE id = $1", [
       id,

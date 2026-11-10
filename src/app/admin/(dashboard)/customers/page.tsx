@@ -13,7 +13,7 @@ export default async function AdminCustomersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-ink">Customers</h1>
-        <p className="mt-1 text-sm text-ink-soft">Google customers with orders/bookings and contact details.</p>
+        <p className="mt-1 text-sm text-ink-soft">Customers with orders/bookings and contact details.</p>
       </div>
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">

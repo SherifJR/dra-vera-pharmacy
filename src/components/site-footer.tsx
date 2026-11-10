@@ -43,12 +43,12 @@ export function SiteFooter() {
                 rel="noreferrer"
                 className="hover:text-brand"
               >
-                Chat on WhatsApp
+                WhatsApp
               </a>
             </li>
             <li>
-              <Link href="/admin" className="hover:text-brand">
-                Staff login
+              <Link href="/account/login" className="hover:text-brand">
+                Sign in
               </Link>
             </li>
           </ul>
@@ -59,7 +59,6 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {store.name}. All rights reserved.
           </p>
-          <p>Cash on delivery · Pickup available</p>
         </div>
       </div>
     </footer>

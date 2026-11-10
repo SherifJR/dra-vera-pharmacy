@@ -204,7 +204,7 @@ export function CartView() {
       <div className="card h-fit p-5">
         <h2 className="text-lg font-bold text-ink">Checkout details</h2>
         <p className="mt-1 text-xs text-ink-soft">
-          You must be signed in with Google to place an order/booking.
+          You must be signed in to place an order/booking.
         </p>
         <div className="mt-4 space-y-3">
           <div>
@@ -221,7 +221,6 @@ export function CartView() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="field"
-              placeholder="01019775802"
             />
           </div>
           <div>
@@ -245,7 +244,7 @@ export function CartView() {
         )}
         {result.status === "error" && result.requiresSignIn && (
           <Link href="/account/login?next=/cart" className="btn btn-primary mt-3 w-full">
-            Sign in with Google
+            Sign in
           </Link>
         )}
         {!(result.status === "error" && result.requiresSignIn) && (

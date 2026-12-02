@@ -3,6 +3,7 @@ import { store } from "@/lib/store";
 import { getCurrentAdmin, getCurrentCustomerId } from "@/lib/session";
 import { getT } from "@/lib/i18n-server";
 import { BrandMark } from "./brand-mark";
+import { LocaleToggle } from "./locale-toggle";
 
 export async function Logo({ compact = false }: { compact?: boolean }) {
   const t = await getT();
@@ -84,6 +85,7 @@ export async function SiteHeader({ active }: { active?: "shop" | "cart" }) {
           </Link>
         </nav>
         <div className="flex items-center gap-2">
+          <LocaleToggle />
           {admin ? (
             <Link href="/admin" className="btn btn-secondary hidden sm:inline-flex">
               {t("Admin panel")}

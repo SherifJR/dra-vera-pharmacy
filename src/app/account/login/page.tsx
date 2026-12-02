@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { store } from "@/lib/store";
 import { BrandMark } from "@/components/brand-mark";
 import { CustomerLoginForm } from "@/components/customer-login-form";
+import { LocaleToggle } from "@/components/locale-toggle";
 import { getCurrentAdmin, getCurrentCustomerId } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
 import { getT } from "@/lib/i18n-server";
@@ -39,10 +40,13 @@ export default async function AccountLoginPage({
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
-        <Link href="/" className="mb-8 flex items-center gap-2.5">
-          <BrandMark className="h-11 w-11 shadow-sm" />
-          <span className="text-lg font-bold tracking-tight text-ink">{store.name}</span>
-        </Link>
+        <div className="mb-8 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2.5">
+            <BrandMark className="h-11 w-11 shadow-sm" />
+            <span className="text-lg font-bold tracking-tight text-ink">{store.name}</span>
+          </Link>
+          <LocaleToggle />
+        </div>
         <div className="card p-6 sm:p-7">
           <h1 className="text-xl font-bold tracking-tight text-ink">{t("Sign in")}</h1>
           <p className="mt-1.5 text-sm text-ink-soft">

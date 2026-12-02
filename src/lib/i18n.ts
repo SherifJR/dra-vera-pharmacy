@@ -291,6 +291,8 @@ const arabicMessages: Record<string, string> = {
   Next: "التالي",
   "Go to page {page}": "الذهاب إلى الصفحة {page}",
   Pagination: "التنقل بين الصفحات",
+  Language: "اللغة",
+  "Switch language": "تغيير اللغة",
 };
 
 export function translate(

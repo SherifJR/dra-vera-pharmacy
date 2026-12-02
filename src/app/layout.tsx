@@ -3,7 +3,6 @@ import "./globals.css";
 import { store } from "@/lib/store";
 import { getLocale, getT } from "@/lib/i18n-server";
 import { LocaleProvider } from "@/components/locale-provider";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +31,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <LocaleProvider locale={locale}>
           {children}
           <WhatsAppFloat />
-          <LocaleSwitcher />
         </LocaleProvider>
       </body>
     </html>

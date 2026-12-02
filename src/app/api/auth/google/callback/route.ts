@@ -5,7 +5,11 @@ import {
   setCustomerCookie,
 } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
-import { googleCallbackUrl, googleCredentials } from "@/lib/google-auth";
+import {
+  authRedirect,
+  googleCallbackUrl,
+  googleCredentials,
+} from "@/lib/google-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +28,10 @@ type GoogleUser = {
 
 function fail(request: NextRequest, reason: string) {
   return NextResponse.redirect(
-    new URL(`/account/login?error=${encodeURIComponent(reason)}`, request.url),
+    authRedirect(
+      request,
+      `/account/login?error=${encodeURIComponent(reason)}`,
+    ),
   );
 }
 
@@ -162,7 +169,9 @@ export async function GET(request: NextRequest) {
   const destination = hasPhone
     ? next
     : `/account/complete?next=${encodeURIComponent(next)}`;
-  const response = NextResponse.redirect(new URL(destination, request.url));
+  const response = NextResponse.redirect(
+    authRedirect(request, destination),
+  );
   clearOauthCookies(response);
   return response;
 }

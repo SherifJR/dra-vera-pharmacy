@@ -2,6 +2,7 @@ import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
 import { AdminNav } from "@/components/admin-nav";
 import { BrandMark } from "@/components/brand-mark";
+import { LocaleToggle } from "@/components/locale-toggle";
 import { requireAdmin } from "@/lib/session";
 import { store } from "@/lib/store";
 import { getT } from "@/lib/i18n-server";
@@ -41,6 +42,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               {admin.username}
             </p>
           </div>
+          <LocaleToggle full />
           <Link
             href="/"
             className="block rounded-xl px-3 py-2 text-sm text-ink-soft transition hover:bg-white hover:text-ink"
@@ -66,15 +68,17 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               <BrandMark className="h-8 w-8" />
               <span className="text-sm font-bold text-ink">{store.name}</span>
             </Link>
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="rounded-full border border-sand bg-white px-3 py-1.5 text-xs font-semibold text-[#a33b33]"
-              >
-              {t("Sign out")}
-
-              </button>
-            </form>
+            <div className="flex items-center gap-2">
+              <LocaleToggle />
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className="rounded-full border border-sand bg-white px-3 py-1.5 text-xs font-semibold text-[#a33b33]"
+                >
+                  {t("Sign out")}
+                </button>
+              </form>
+            </div>
           </div>
           <div className="mt-3">
             <AdminNav mobile />

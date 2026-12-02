@@ -2,7 +2,11 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_SECURE } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
-import { googleCallbackUrl, googleCredentials } from "@/lib/google-auth";
+import {
+  authRedirect,
+  googleCallbackUrl,
+  googleCredentials,
+} from "@/lib/google-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +15,7 @@ export async function GET(request: NextRequest) {
 
   if (!credentials) {
     return NextResponse.redirect(
-      new URL("/account/login?error=google_not_configured", request.url),
+      authRedirect(request, "/account/login?error=google_not_configured"),
     );
   }
 

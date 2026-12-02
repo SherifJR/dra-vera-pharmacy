@@ -21,7 +21,20 @@ export function authOrigin(request: NextRequest): string {
   const configured = process.env.APP_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
 
+  const host = request.headers.get("host")?.split(",")[0]?.trim();
+  if (host && !host.startsWith("0.0.0.0")) {
+    const local =
+      host.startsWith("localhost") ||
+      host.startsWith("127.0.0.1") ||
+      host.startsWith("[::1]");
+    return `${forwardedProto || (local ? "http" : "https")}://${host}`;
+  }
+
   return request.nextUrl.origin;
+}
+
+export function authRedirect(request: NextRequest, path: string): URL {
+  return new URL(path, authOrigin(request));
 }
 
 export function googleCallbackUrl(request: NextRequest): string {

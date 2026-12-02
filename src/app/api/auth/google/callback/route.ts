@@ -5,6 +5,7 @@ import {
   setCustomerCookie,
 } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
+import { googleCallbackUrl, googleCredentials } from "@/lib/google-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +21,6 @@ type GoogleUser = {
   name?: string;
   picture?: string;
 };
-
-function appOrigin(request: NextRequest): string {
-  return (process.env.APP_URL || request.nextUrl.origin).replace(/\/+$/, "");
-}
 
 function fail(request: NextRequest, reason: string) {
   return NextResponse.redirect(
@@ -44,12 +41,13 @@ function clearOauthCookies(response: NextResponse) {
 }
 
 export async function GET(request: NextRequest) {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const credentials = googleCredentials();
 
-  if (!clientId || !clientSecret) {
+  if (!credentials) {
     return fail(request, "google_not_configured");
   }
+
+  const { clientId, clientSecret } = credentials;
 
   const error = request.nextUrl.searchParams.get("error");
   if (error) return fail(request, "google_cancelled");
@@ -66,7 +64,6 @@ export async function GET(request: NextRequest) {
     return fail(request, "oauth_failed");
   }
 
-  const origin = appOrigin(request);
   let token: TokenResponse;
   let profile: GoogleUser;
 
@@ -78,7 +75,7 @@ export async function GET(request: NextRequest) {
         code,
         client_id: clientId,
         client_secret: clientSecret,
-        redirect_uri: `${origin}/api/auth/google/callback`,
+        redirect_uri: googleCallbackUrl(request),
         grant_type: "authorization_code",
       }),
       cache: "no-store",

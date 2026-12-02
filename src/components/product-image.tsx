@@ -1,5 +1,8 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element */
 import { stockLabel } from "@/lib/format";
+import { useLocale } from "@/components/locale-provider";
 
 export function ProductImage({
   src,
@@ -54,7 +57,8 @@ export function StockBadge({
   available: number;
   withCount?: boolean;
 }) {
-  const { label, tone } = stockLabel(available);
+  const { t } = useLocale();
+  const { label, tone } = stockLabel(available, t);
   const tones = {
     green: "bg-[#e4f2e9] text-[#1c6b4a]",
     amber: "bg-accent-soft text-[#8a5a12]",
@@ -71,7 +75,7 @@ export function StockBadge({
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.7rem] font-semibold ${tones[tone]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dots[tone]}`} />
-      {withCount && available > 5 ? `${available} in stock` : label}
+      {withCount && available > 5 ? t("{count} in stock", { count: available }) : label}
     </span>
   );
 }

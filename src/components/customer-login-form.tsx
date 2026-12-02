@@ -2,18 +2,20 @@
 
 import { useActionState } from "react";
 import { loginAction, type LoginState } from "@/app/actions/auth";
+import { useLocale } from "@/components/locale-provider";
 
 const initialState: LoginState = {};
 
 export function CustomerLoginForm({ next }: { next: string }) {
   const [state, formAction, pending] = useActionState(loginAction, initialState);
+  const { t } = useLocale();
 
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       <div>
         <label htmlFor="identifier" className="label">
-          Email or username
+          {t("Email or username")}
         </label>
         <input
           id="identifier"
@@ -27,7 +29,7 @@ export function CustomerLoginForm({ next }: { next: string }) {
       </div>
       <div>
         <label htmlFor="password" className="label">
-          Password
+          {t("Password")}
         </label>
         <input
           id="password"
@@ -50,7 +52,7 @@ export function CustomerLoginForm({ next }: { next: string }) {
         disabled={pending}
         className="btn btn-primary w-full py-3 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? "Signing in…" : "Sign in"}
+        {t(pending ? "Signing in…" : "Sign in")}
       </button>
     </form>
   );

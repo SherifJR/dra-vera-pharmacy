@@ -177,12 +177,18 @@ function mapUser(row: UserDbRow): UserRow {
   };
 }
 
-export async function listProducts(options?: {
+export type ProductListOptions = {
   includeInactive?: boolean;
   category?: string;
   search?: string;
-}): Promise<ProductWithAvailability[]> {
-  const pool = await ensureDb();
+  limit?: number;
+  offset?: number;
+};
+
+function productWhere(options?: ProductListOptions): {
+  sql: string;
+  params: unknown[];
+} {
   const where: string[] = [];
   const params: unknown[] = [];
 
@@ -200,11 +206,41 @@ export async function listProducts(options?: {
     );
   }
 
-  const sql = `${PRODUCT_SELECT} ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
-    ORDER BY p.active DESC, p.created_at DESC, p.id DESC`;
+  return { sql: where.length ? `WHERE ${where.join(" AND ")}` : "", params };
+}
+
+export async function listProducts(
+  options?: ProductListOptions,
+): Promise<ProductWithAvailability[]> {
+  const pool = await ensureDb();
+  const { sql: where, params } = productWhere(options);
+  const paging: string[] = [];
+
+  if (options?.limit !== undefined) {
+    params.push(options.limit);
+    paging.push(`LIMIT $${params.length}`);
+  }
+  if (options?.offset !== undefined) {
+    params.push(options.offset);
+    paging.push(`OFFSET $${params.length}`);
+  }
+
+  const sql = `${PRODUCT_SELECT} ${where}
+    ORDER BY p.active DESC, p.created_at DESC, p.id DESC
+    ${paging.join(" ")}`;
 
   const { rows } = await pool.query(sql, params);
   return rows.map((row) => mapProduct(row as ProductDbRow));
+}
+
+export async function countProducts(options?: ProductListOptions): Promise<number> {
+  const pool = await ensureDb();
+  const { sql: where, params } = productWhere(options);
+  const { rows } = await pool.query<{ count: number }>(
+    `SELECT COUNT(*)::int AS count FROM products p ${where}`,
+    params,
+  );
+  return Number(rows[0]?.count ?? 0);
 }
 
 export async function getProduct(

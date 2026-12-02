@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLocale } from "@/components/locale-provider";
 
 const items = [
   {
@@ -83,6 +84,7 @@ const items = [
 
 export function AdminNav({ mobile = false }: { mobile?: boolean }) {
   const pathname = usePathname();
+  const { t } = useLocale();
 
   return (
     <nav
@@ -112,7 +114,7 @@ export function AdminNav({ mobile = false }: { mobile?: boolean }) {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
               {item.icon}
             </svg>
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}

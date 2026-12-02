@@ -8,6 +8,7 @@ import { AddToCartButton } from "@/components/add-to-cart";
 import { DirectOrderForm } from "@/components/direct-order-form";
 import { getProduct, listProducts } from "@/lib/data";
 import { formatPrice } from "@/lib/format";
+import { getT } from "@/lib/i18n-server";
 import { store, whatsappLink } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ type ProductPageProps = {
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
+  const t = await getT();
   const productId = Number(id);
   if (!Number.isInteger(productId)) notFound();
 
@@ -36,7 +38,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <main className="flex-1">
         <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
           <nav className="flex items-center gap-2 text-xs text-ink-soft">
-            <Link href="/" className="hover:text-brand">Shop</Link>
+            <Link href="/" className="hover:text-brand">{t("Shop")}</Link>
             <span aria-hidden="true">/</span>
             <Link href={`/?category=${encodeURIComponent(product.category)}#products`} className="hover:text-brand">{product.category}</Link>
             <span aria-hidden="true">/</span>
@@ -55,15 +57,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
               <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{product.name}</h1>
               <p className="mt-3 text-2xl font-bold tracking-tight text-brand">{formatPrice(product.price)}</p>
-              <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-soft">{product.description || "No description provided yet."}</p>
+              <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-soft">{product.description || t("No description provided yet.")}</p>
               <div id="order" className="mt-6 scroll-mt-24 card p-5 sm:p-6">
                 <h2 className="text-lg font-bold text-ink">
-                  {available > 0 ? "Order this product" : "Book this product"}
+                  {t(available > 0 ? "Order this product" : "Book this product")}
                 </h2>
                 <p className="mt-1 text-xs text-ink-soft">
-                  {available > 0
-                    ? "Place your order now and we will contact you to confirm."
-                    : "This item is sold out. Send a booking and we will contact you when it is back."}
+                  {t(
+                    available > 0
+                      ? "Place your order now and we will contact you to confirm."
+                      : "This item is sold out. Send a booking and we will contact you when it is back.",
+                  )}
                 </p>
                 <div className="mt-4">
                   <DirectOrderForm productId={product.id} available={available} />
@@ -71,9 +75,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
               {available > 0 && (
                 <div className="mt-5 card p-5 sm:p-6">
-                  <h2 className="text-lg font-bold text-ink">Add to cart</h2>
+                  <h2 className="text-lg font-bold text-ink">{t("Add to cart")}</h2>
                   <p className="mt-1 text-xs text-ink-soft">
-                    Prefer to collect items? Add this to your cart and checkout everything together.
+                    {t("Prefer to collect items? Add this to your cart and checkout everything together.")}
                   </p>
                   <div className="mt-4">
                     <AddToCartButton productId={product.id} available={available} />
@@ -81,17 +85,19 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </div>
               )}
               <div className="mt-5 rounded-2xl border border-sand bg-cream-soft px-4 py-4 text-sm text-ink-soft">
-                <p className="font-semibold text-ink">Questions about this item?</p>
-                <p className="mt-1 text-xs leading-relaxed">Message {store.name} on WhatsApp at {store.phone}.</p>
-                <a href={whatsappLink(`Hello! I have a question about "${product.name}".`)} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-semibold text-brand hover:underline">Ask about this product →</a>
+                <p className="font-semibold text-ink">{t("Questions about this item?")}</p>
+                <p className="mt-1 text-xs leading-relaxed">
+                  {t("Message {name} on WhatsApp at {phone}.", { name: store.name, phone: store.phone })}
+                </p>
+                <a href={whatsappLink(t('Hello! I have a question about "{name}".', { name: product.name }))} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-semibold text-brand hover:underline">{t("Ask about this product →")}</a>
               </div>
             </div>
           </div>
           {related.length > 0 && (
             <section className="mt-16">
               <div className="flex items-end justify-between gap-4">
-                <h2 className="text-xl font-bold tracking-tight text-ink">More in {product.category}</h2>
-                <Link href={`/?category=${encodeURIComponent(product.category)}#products`} className="text-sm font-semibold text-brand hover:underline">View all</Link>
+                <h2 className="text-xl font-bold tracking-tight text-ink">{t("More in {category}", { category: product.category })}</h2>
+                <Link href={`/?category=${encodeURIComponent(product.category)}#products`} className="text-sm font-semibold text-brand hover:underline">{t("View all")}</Link>
               </div>
               <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {related.map((item) => <ProductCard key={item.id} product={item} />)}

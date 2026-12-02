@@ -2,10 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/components/product-form";
 import { getProduct, listCategories } from "@/lib/data";
+import { getT } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Edit product" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Edit product") };
+}
 
 type EditProductProps = {
   params: Promise<{ id: string }>;
@@ -13,6 +17,7 @@ type EditProductProps = {
 
 export default async function EditProductPage({ params }: EditProductProps) {
   const { id } = await params;
+  const t = await getT();
   const productId = Number(id);
   if (!Number.isInteger(productId)) notFound();
 
@@ -29,13 +34,13 @@ export default async function EditProductPage({ params }: EditProductProps) {
             href="/admin/products"
             className="text-xs font-semibold text-ink-soft hover:text-brand"
           >
-            ← Back to products
+            {t("← Back to products")}
           </Link>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Edit product
+            {t("Edit product")}
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Update details, price, stock or image for {product.name}.
+            {t("Update details, price, stock or image for {name}.", { name: product.name })}
           </p>
         </div>
         <Link
@@ -43,7 +48,7 @@ export default async function EditProductPage({ params }: EditProductProps) {
           className="btn btn-secondary"
           target="_blank"
         >
-          View in shop ↗
+          {t("View in shop ↗")}
         </Link>
       </div>
 

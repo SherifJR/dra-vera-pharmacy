@@ -5,8 +5,12 @@ import { BrandMark } from "@/components/brand-mark";
 import { CustomerSignupForm } from "@/components/customer-signup-form";
 import { getCurrentCustomerId } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
+import { getT } from "@/lib/i18n-server";
 
-export const metadata = { title: "Create account" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Create account") };
+}
 
 export default async function AccountSignupPage({
   searchParams,
@@ -14,6 +18,7 @@ export default async function AccountSignupPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next: nextParam } = await searchParams;
+  const t = await getT();
   const next = safeNextPath(nextParam, "/account");
 
   if (await getCurrentCustomerId()) redirect(next);
@@ -26,17 +31,17 @@ export default async function AccountSignupPage({
           <span className="text-lg font-bold tracking-tight text-ink">{store.name}</span>
         </Link>
         <div className="card p-6 sm:p-7">
-          <h1 className="text-xl font-bold tracking-tight text-ink">Create account</h1>
+          <h1 className="text-xl font-bold tracking-tight text-ink">{t("Create account")}</h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Create an account to place orders and track your requests.
+            {t("Create an account to place orders and track your requests.")}
           </p>
           <div className="mt-5">
             <CustomerSignupForm next={next} />
           </div>
           <p className="mt-4 text-center text-sm text-ink-soft">
-            Already have an account?{" "}
+            {t("Already have an account?")}{" "}
             <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-brand hover:underline">
-              Sign in
+              {t("Sign in")}
             </Link>
           </p>
         </div>

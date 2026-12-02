@@ -1,6 +1,7 @@
 "use server";
 
 import { ensureDb } from "@/lib/db";
+import { getT } from "@/lib/i18n-server";
 import { saveUploadedImage } from "@/lib/upload";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -15,6 +16,7 @@ export async function saveProductAction(
   _prevState: ProductFormState,
   formData: FormData,
 ): Promise<ProductFormState> {
+  const t = await getT();
   const idRaw = text(formData, "id");
   const id = idRaw ? Number(idRaw) : null;
 
@@ -25,25 +27,25 @@ export async function saveProductAction(
   const stockRaw = text(formData, "stock");
   const active = formData.get("active") === "on";
 
-  if (!name) return { error: "Product name is required." };
-  if (name.length > 120) return { error: "Product name is too long." };
-  if (description.length > 2000) return { error: "Description is too long." };
-  if (category.length > 60) return { error: "Category is too long." };
+  if (!name) return { error: t("Product name is required.") };
+  if (name.length > 120) return { error: t("Product name is too long.") };
+  if (description.length > 2000) return { error: t("Description is too long.") };
+  if (category.length > 60) return { error: t("Category is too long.") };
 
   const price = Number(priceRaw);
   if (!priceRaw || !Number.isFinite(price) || price < 0) {
-    return { error: "Enter a valid price (0 or more)." };
+    return { error: t("Enter a valid price (0 or more).") };
   }
 
   const stock = Number(stockRaw);
   if (!stockRaw || !Number.isInteger(stock) || stock < 0) {
-    return { error: "Stock must be a whole number (0 or more)." };
+    return { error: t("Stock must be a whole number (0 or more).") };
   }
 
   let image = text(formData, "currentImage");
   const imageUrl = text(formData, "imageUrl");
   if (imageUrl) image = imageUrl;
-  if (image.length > 500) return { error: "Image URL is too long." };
+  if (image.length > 500) return { error: t("Image URL is too long.") };
 
   try {
     const uploaded = await saveUploadedImage(
@@ -52,7 +54,9 @@ export async function saveProductAction(
     if (uploaded) image = uploaded;
   } catch (error) {
     return {
-      error: error instanceof Error ? error.message : "Could not upload image.",
+      error: t(
+        error instanceof Error ? error.message : "Could not upload image.",
+      ),
     };
   }
 
@@ -69,7 +73,7 @@ export async function saveProductAction(
     const { rows } = await pool.query("SELECT id FROM products WHERE id = $1", [
       id,
     ]);
-    if (rows.length === 0) return { error: "Product not found." };
+    if (rows.length === 0) return { error: t("Product not found.") };
 
     await pool.query(
       `UPDATE products

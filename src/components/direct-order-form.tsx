@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { checkoutAction, type CheckoutState } from "@/app/actions/orders";
+import { useLocale } from "@/components/locale-provider";
 
 const initialState: CheckoutState = { status: "idle" };
 
@@ -13,6 +14,7 @@ export function DirectOrderForm({
   productId: number;
   available: number;
 }) {
+  const { t } = useLocale();
   const [quantity, setQuantity] = useState(1);
   const [state, formAction, pending] = useActionState(
     checkoutAction,
@@ -23,19 +25,20 @@ export function DirectOrderForm({
     const result = state.results[0];
     return (
       <div className="rounded-2xl border border-brand/20 bg-brand-soft/60 p-4 text-sm text-ink">
-        <p className="font-semibold">Request sent</p>
+        <p className="font-semibold">{t("Request sent")}</p>
         <p className="mt-1 text-ink-soft">
-          {result.ordered > 0
-            ? `${result.ordered} ordered`
-            : `${result.booked} booked`}
-          . We will contact you by phone to confirm.
+          {t(
+            result.ordered > 0 ? "{count} ordered" : "{count} booked",
+            { count: result.ordered > 0 ? result.ordered : result.booked },
+          )}
+          . {t("We will contact you by phone to confirm.")}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/account" className="btn btn-primary">
-            My account
+            {t("My account")}
           </Link>
           <Link href="/" className="btn btn-secondary">
-            Continue shopping
+            {t("Continue shopping")}
           </Link>
         </div>
       </div>
@@ -51,7 +54,7 @@ export function DirectOrderForm({
       />
       <div>
         <label htmlFor={`qty-${productId}`} className="label">
-          Quantity
+          {t("Quantity")}
         </label>
         <input
           id={`qty-${productId}`}
@@ -72,7 +75,7 @@ export function DirectOrderForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor={`name-${productId}`} className="label">
-            Full name
+            {t("Full name")}
           </label>
           <input
             id={`name-${productId}`}
@@ -84,7 +87,7 @@ export function DirectOrderForm({
         </div>
         <div>
           <label htmlFor={`phone-${productId}`} className="label">
-            Phone number
+            {t("Phone number")}
           </label>
           <input
             id={`phone-${productId}`}
@@ -96,11 +99,11 @@ export function DirectOrderForm({
         </div>
       </div>
       <p className="-mt-1 text-[0.7rem] text-ink-soft">
-        Leave these blank to use your saved account details.
+        {t("Leave these blank to use your saved account details.")}
       </p>
       <div>
         <label htmlFor={`notes-${productId}`} className="label">
-          Notes (optional)
+          {t("Notes (optional)")}
         </label>
         <textarea
           id={`notes-${productId}`}
@@ -121,7 +124,7 @@ export function DirectOrderForm({
           href={`/account/login?next=${encodeURIComponent(`/products/${productId}`)}`}
           className="btn btn-primary w-full py-3"
         >
-          Sign in to order
+          {t("Sign in to order")}
         </Link>
       ) : (
         <button
@@ -129,17 +132,19 @@ export function DirectOrderForm({
           disabled={pending}
           className="btn btn-primary w-full py-3 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {pending
-            ? "Sending…"
-            : available > 0
-              ? "Order now"
-              : "Book now"}
+          {t(
+            pending
+              ? "Sending…"
+              : available > 0
+                ? "Order now"
+                : "Book now",
+          )}
         </button>
       )}
       <p className="text-[0.7rem] text-ink-soft">
         {available > 0
-          ? `${available} available. Your order will be reserved for you.`
-          : "This item is out of stock. Your request will be saved as a booking."}
+          ? t("{count} available. Your order will be reserved for you.", { count: available })
+          : t("This item is out of stock. Your request will be saved as a booking.")}
       </p>
     </form>
   );

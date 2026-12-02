@@ -4,10 +4,15 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { StatusBadge, TypeBadge } from "@/components/order-badges";
 import { OrderActions } from "@/components/order-actions";
 import { ProductImage } from "@/components/product-image";
+import { customerWhatsappLink } from "@/lib/store";
+import { getLocale, getT } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Orders & bookings" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Orders & bookings") };
+}
 
 type OrdersProps = {
   searchParams: Promise<{ type?: string; status?: string }>;
@@ -27,6 +32,8 @@ function parseStatus(
 
 export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
   const sp = await searchParams;
+  const t = await getT();
+  const locale = await getLocale();
   const type = parseType(sp.type);
   const status = parseStatus(sp.status);
   const [orders, allOrders] = await Promise.all([
@@ -46,16 +53,16 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
   };
 
   const typeTabs = [
-    { label: "All requests", value: undefined },
-    { label: "Orders", value: "order" },
-    { label: "Bookings", value: "booking" },
+    { label: t("All requests"), value: undefined },
+    { label: t("Orders"), value: "order" },
+    { label: t("Bookings"), value: "booking" },
   ] as const;
 
   const statusTabs = [
-    { label: "Any status", value: undefined },
-    { label: "Pending", value: "pending" },
-    { label: "Completed", value: "completed" },
-    { label: "Cancelled", value: "cancelled" },
+    { label: t("Any status"), value: undefined },
+    { label: t("Pending"), value: "pending" },
+    { label: t("Completed"), value: "completed" },
+    { label: t("Cancelled"), value: "cancelled" },
   ] as const;
 
   return (
@@ -63,19 +70,23 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-            Customer requests
+            {t("Customer requests")}
           </p>
           <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Orders &amp; bookings
+            {t("Orders & bookings")}
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Confirm orders/complete bookings. Completing reduces stock and records sale.
+            {t("Confirm orders/complete bookings. Completing reduces stock and records sale.")}
           </p>
         </div>
         <div className="rounded-2xl border border-accent/30 bg-accent-soft/60 px-4 py-3 text-sm">
-          <span className="font-bold text-[#8a5a12]">{pendingCount}</span>{" "}
-          <span className="text-[#8a5a12]">
-            pending request{pendingCount === 1 ? "" : "s"}
+          <span className="font-bold text-[#8a5a12]">
+            {t(
+              pendingCount === 1
+                ? "{count} pending request"
+                : "{count} pending requests",
+              { count: pendingCount },
+            )}
           </span>
         </div>
       </div>
@@ -122,12 +133,12 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
       <section className="card overflow-hidden">
         {orders.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <p className="font-semibold text-ink">No requests match.</p>
+            <p className="font-semibold text-ink">{t("No requests match.")}</p>
             <p className="mt-1.5 text-sm text-ink-soft">
-              New customer requests will show up here instantly.
+              {t("New customer requests will show up here instantly.")}
             </p>
             <Link href="/admin/orders" className="btn btn-secondary mt-5">
-              Clear filters
+              {t("Clear filters")}
             </Link>
           </div>
         ) : (
@@ -135,14 +146,14 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="border-b border-sand bg-cream-soft text-[0.68rem] uppercase tracking-[0.12em] text-ink-soft">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Customer</th>
-                  <th className="px-3 py-3 font-semibold">Product</th>
-                  <th className="px-3 py-3 font-semibold">Qty</th>
-                  <th className="px-3 py-3 font-semibold">Total</th>
-                  <th className="px-3 py-3 font-semibold">Type</th>
-                  <th className="px-3 py-3 font-semibold">Status</th>
-                  <th className="px-3 py-3 font-semibold">Received</th>
-                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                  <th className="px-5 py-3 font-semibold">{t("Customer")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Product")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Qty")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Total")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Type")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Status")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Received")}</th>
+                  <th className="px-5 py-3 text-right font-semibold">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-sand/70">
@@ -169,12 +180,12 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
                         </p>
                       )}
                       <a
-                        href={`https://wa.me/${order.customer_phone.replace(/\D/g, "")}`}
+                        href={customerWhatsappLink(order.customer_phone)}
                         target="_blank"
                         rel="noreferrer"
                         className="mt-1 inline-flex text-[0.68rem] font-semibold text-[#1f7a52] hover:underline"
                       >
-                        WhatsApp →
+                        {t("WhatsApp →")}
                       </a>
                     </td>
                     <td className="px-3 py-3">
@@ -189,7 +200,7 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
                             {order.product_name}
                           </p>
                           <p className="text-[0.68rem] text-ink-soft">
-                            {formatPrice(order.product_price)} each
+                            {t("{price} each", { price: formatPrice(order.product_price) })}
                           </p>
                         </div>
                       </div>
@@ -205,7 +216,7 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
                       <StatusBadge status={order.status} type={order.type} />
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-[0.7rem] text-ink-soft">
-                      {formatDate(order.created_at)}
+                      {formatDate(order.created_at, locale)}
                     </td>
                     <td className="px-5 py-3">
                       {order.status === "pending" ? (

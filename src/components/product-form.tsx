@@ -7,6 +7,7 @@ import {
   type ProductFormState,
 } from "@/app/actions/products";
 import { ProductImage } from "@/components/product-image";
+import { useLocale } from "@/components/locale-provider";
 import type { ProductWithAvailability } from "@/lib/data";
 
 const initialState: ProductFormState = {};
@@ -18,6 +19,7 @@ export function ProductForm({
   product?: ProductWithAvailability;
   categories: string[];
 }) {
+  const { t } = useLocale();
   const [state, formAction, pending] = useActionState(
     saveProductAction,
     initialState,
@@ -48,11 +50,11 @@ export function ProductForm({
 
       <div className="space-y-5">
         <section className="card p-5 sm:p-6">
-          <h2 className="font-semibold text-ink">Product details</h2>
+          <h2 className="font-semibold text-ink">{t("Product details")}</h2>
           <div className="mt-4 space-y-4">
             <div>
               <label htmlFor="name" className="label">
-                Name
+                {t("Name")}
               </label>
               <input
                 id="name"
@@ -68,7 +70,7 @@ export function ProductForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="category" className="label">
-                  Category
+                  {t("Category")}
                 </label>
                 <select
                   id="category"
@@ -81,7 +83,7 @@ export function ProductForm({
                       {item}
                     </option>
                   ))}
-                  <option value="__other">Other / new category…</option>
+                  <option value="__other">{t("Other / new category…")}</option>
                 </select>
                 <input type="hidden" name="category" value={resolvedCategory} />
                 {category === "__other" && (
@@ -91,14 +93,14 @@ export function ProductForm({
                     onChange={(event) => setCustomCategory(event.target.value)}
                     maxLength={60}
                     required
-                    aria-label="New category name"
+                    aria-label={t("New category name")}
                     className="field mt-2"
                   />
                 )}
               </div>
               <div>
                 <label htmlFor="price" className="label">
-                  Price
+                  {t("Price")}
                 </label>
                 <input
                   id="price"
@@ -115,7 +117,7 @@ export function ProductForm({
 
             <div>
               <label htmlFor="description" className="label">
-                Description
+                {t("Description")}
               </label>
               <textarea
                 id="description"
@@ -129,7 +131,7 @@ export function ProductForm({
 
             <div>
               <label htmlFor="stock" className="label">
-                Stock quantity
+                {t("Stock quantity")}
               </label>
               <input
                 id="stock"
@@ -142,8 +144,7 @@ export function ProductForm({
                 className="field"
               />
               <p className="mt-1.5 text-[0.7rem] text-ink-soft">
-                Available count is calculated automatically by subtracting
-                pending orders. Bookings do not reduce stock until completed.
+                {t("Available count is calculated automatically by subtracting pending orders. Bookings do not reduce stock until completed.")}
               </p>
             </div>
 
@@ -156,10 +157,10 @@ export function ProductForm({
               />
               <span className="text-sm">
                 <span className="font-semibold text-ink">
-                  Show in the shop
+                  {t("Show in the shop")}
                 </span>
                 <span className="block text-[0.7rem] text-ink-soft">
-                  Uncheck to hide without deleting.
+                  {t("Uncheck to hide without deleting.")}
                 </span>
               </span>
             </label>
@@ -167,11 +168,11 @@ export function ProductForm({
         </section>
 
         <section className="card p-5 sm:p-6">
-          <h2 className="font-semibold text-ink">Product image</h2>
+          <h2 className="font-semibold text-ink">{t("Product image")}</h2>
           <div className="mt-4 space-y-4">
             <div>
               <label htmlFor="imageFile" className="label">
-                Upload an image
+                {t("Upload an image")}
               </label>
               <input
                 id="imageFile"
@@ -181,19 +182,19 @@ export function ProductForm({
                 className="field file:mr-3 file:rounded-full file:border-0 file:bg-brand-soft file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand"
               />
               <p className="mt-1.5 text-[0.7rem] text-ink-soft">
-                JPG, PNG, WEBP, GIF or AVIF. Maximum 4 MB.
+                {t("JPG, PNG, WEBP, GIF or AVIF. Maximum 4 MB.")}
               </p>
             </div>
 
             <div className="flex items-center gap-3 text-xs text-ink-soft">
               <span className="h-px flex-1 bg-sand" />
-              or
+              {t("or")}
               <span className="h-px flex-1 bg-sand" />
             </div>
 
             <div>
               <label htmlFor="imageUrl" className="label">
-                Paste an image URL
+                {t("Paste an image URL")}
               </label>
               <input
                 id="imageUrl"
@@ -209,17 +210,16 @@ export function ProductForm({
 
       <div className="space-y-5">
         <section className="card p-5">
-          <h2 className="font-semibold text-ink">Preview</h2>
+          <h2 className="font-semibold text-ink">{t("Preview")}</h2>
           <div className="mt-3 overflow-hidden rounded-2xl border border-sand bg-cream-soft">
             <ProductImage
               src={product?.image ?? ""}
-              alt={product?.name ?? "Product preview"}
+              alt={product?.name ?? t("Product preview")}
               className="aspect-[4/3] w-full"
             />
           </div>
           <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-            Upload a new image or paste a URL to replace the current one. Leave
-            both empty to keep it.
+            {t("Upload a new image or paste a URL to replace the current one. Leave both empty to keep it.")}
           </p>
         </section>
 
@@ -235,17 +235,19 @@ export function ProductForm({
             disabled={pending}
             className="btn btn-primary w-full py-3 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {pending
-              ? "Saving…"
-              : product
-                ? "Save changes"
-                : "Add product"}
+            {t(
+              pending
+                ? "Saving…"
+                : product
+                  ? "Save changes"
+                  : "Add product",
+            )}
           </button>
           <Link
             href="/admin/products"
             className="btn btn-secondary mt-2 w-full py-3"
           >
-            Cancel
+            {t("Cancel")}
           </Link>
         </section>
       </div>

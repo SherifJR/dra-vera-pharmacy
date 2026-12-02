@@ -1,43 +1,69 @@
 import Link from "next/link";
-import { listCategories, listProducts } from "@/lib/data";
+import { countProducts, listCategories, listProducts } from "@/lib/data";
 import { formatPrice } from "@/lib/format";
+import { getT } from "@/lib/i18n-server";
+import { Pagination } from "@/components/pagination";
 import { ProductImage } from "@/components/product-image";
 import { ProductRowActions } from "@/components/product-row-actions";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Products" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Products") };
+}
+
+const PAGE_SIZE = 20;
 
 type ProductsProps = {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 };
 
 export default async function AdminProductsPage({ searchParams }: ProductsProps) {
-  const { q = "" } = await searchParams;
+  const { q = "", page: pageParam } = await searchParams;
+  const t = await getT();
+  const search = q.trim();
+  const requestedPage = Number(pageParam);
+  const requested = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+
+  const total = await countProducts({ includeInactive: true, search });
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(requested, totalPages);
+
   const [products, categories] = await Promise.all([
     listProducts({
       includeInactive: true,
-      search: q.trim(),
+      search,
+      limit: PAGE_SIZE,
+      offset: (page - 1) * PAGE_SIZE,
     }),
     listCategories(),
   ]);
+
+  const hrefFor = (value: number) => {
+    const params = new URLSearchParams();
+    if (search) params.set("q", search);
+    if (value > 1) params.set("page", String(value));
+    const query = params.toString();
+    return query ? `/admin/products?${query}` : "/admin/products";
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-            Inventory
+            {t("Inventory")}
           </p>
           <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Products
+            {t("Products")}
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Add as many products as you like and keep stock counts up to date.
+            {t("Add as many products as you like and keep stock counts up to date.")}
           </p>
         </div>
         <Link href="/admin/products/new" className="btn btn-primary">
-          + Add product
+          {t("+ Add product")}
         </Link>
       </div>
 
@@ -47,33 +73,33 @@ export default async function AdminProductsPage({ searchParams }: ProductsProps)
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="Search products…"
+            placeholder={t("Search products…")}
             className="field"
-            aria-label="Search products"
+            aria-label={t("Search products")}
           />
           <button type="submit" className="btn btn-primary shrink-0">
-            Search
+            {t("Search")}
           </button>
           {q && (
             <Link href="/admin/products" className="btn btn-secondary shrink-0">
-              Clear
+              {t("Clear")}
             </Link>
           )}
         </form>
         <p className="text-xs text-ink-soft">
-          {products.length} product{products.length === 1 ? "" : "s"}
+          {t(total === 1 ? "{count} product" : "{count} products", { count: total })}
         </p>
       </div>
 
       <section className="card overflow-hidden">
         {products.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <p className="font-semibold text-ink">No products found.</p>
+            <p className="font-semibold text-ink">{t("No products found.")}</p>
             <p className="mt-1.5 text-sm text-ink-soft">
-              {q ? "Try a different search." : "Add your first product to get started."}
+              {search ? t("Try a different search.") : t("Add your first product to get started.")}
             </p>
             <Link href="/admin/products/new" className="btn btn-primary mt-5">
-              + Add product
+              {t("+ Add product")}
             </Link>
           </div>
         ) : (
@@ -81,12 +107,12 @@ export default async function AdminProductsPage({ searchParams }: ProductsProps)
             <table className="w-full min-w-[840px] text-left text-sm">
               <thead className="border-b border-sand bg-cream-soft text-[0.68rem] uppercase tracking-[0.12em] text-ink-soft">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Product</th>
-                  <th className="px-3 py-3 font-semibold">Price</th>
-                  <th className="px-3 py-3 font-semibold">Stock</th>
-                  <th className="px-3 py-3 font-semibold">Available</th>
-                  <th className="px-3 py-3 font-semibold">Status</th>
-                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                  <th className="px-5 py-3 font-semibold">{t("Product")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Price")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Stock")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Available")}</th>
+                  <th className="px-3 py-3 font-semibold">{t("Status")}</th>
+                  <th className="px-5 py-3 text-right font-semibold">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-sand/70">
@@ -130,12 +156,12 @@ export default async function AdminProductsPage({ searchParams }: ProductsProps)
                       {product.active ? (
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
                           <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                          Visible
+                          {t("Visible")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
                           <span className="h-1.5 w-1.5 rounded-full bg-ink-soft/60" />
-                          Hidden
+                          {t("Hidden")}
                         </span>
                       )}
                     </td>
@@ -153,8 +179,12 @@ export default async function AdminProductsPage({ searchParams }: ProductsProps)
         )}
       </section>
 
+      {products.length > 0 && (
+        <Pagination page={page} totalPages={totalPages} hrefFor={hrefFor} />
+      )}
+
       <p className="text-xs text-ink-soft">
-        Categories in use: {categories.length > 0 ? categories.join(", ") : "none yet"}.
+        {t("Categories in use:")} {categories.length > 0 ? categories.join(", ") : t("none yet")}.
       </p>
     </div>
   );

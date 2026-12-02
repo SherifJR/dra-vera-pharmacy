@@ -5,8 +5,12 @@ import { BrandMark } from "@/components/brand-mark";
 import { CustomerLoginForm } from "@/components/customer-login-form";
 import { getCurrentAdmin, getCurrentCustomerId } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
+import { getT } from "@/lib/i18n-server";
 
-export const metadata = { title: "Sign in" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Sign in") };
+}
 
 export default async function AccountLoginPage({
   searchParams,
@@ -14,6 +18,7 @@ export default async function AccountLoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const { next: nextParam, error } = await searchParams;
+  const t = await getT();
   const next = safeNextPath(nextParam, "/account");
 
   if (await getCurrentAdmin()) redirect("/admin");
@@ -22,11 +27,13 @@ export default async function AccountLoginPage({
   const href = `/api/auth/google?next=${encodeURIComponent(next)}`;
 
   const errors: Record<string, string> = {
-    google_not_configured: "Google sign-in is not configured yet.",
-    google_cancelled: "Sign-in was cancelled.",
-    oauth_failed: "Google sign-in failed. Please try again.",
-    email_unverified: "Your Google email is not verified.",
-    admin_use_staff: "Admin accounts must sign in with the admin username and password.",
+    google_not_configured: t("Google sign-in is not configured yet."),
+    google_cancelled: t("Sign-in was cancelled."),
+    oauth_failed: t("Google sign-in failed. Please try again."),
+    email_unverified: t("Your Google email is not verified."),
+    admin_use_staff: t(
+      "Admin accounts must sign in with the admin username and password.",
+    ),
   };
 
   return (
@@ -37,26 +44,26 @@ export default async function AccountLoginPage({
           <span className="text-lg font-bold tracking-tight text-ink">{store.name}</span>
         </Link>
         <div className="card p-6 sm:p-7">
-          <h1 className="text-xl font-bold tracking-tight text-ink">Sign in</h1>
+          <h1 className="text-xl font-bold tracking-tight text-ink">{t("Sign in")}</h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Sign in with your email to place orders and track your requests.
+            {t("Sign in with your email to place orders and track your requests.")}
           </p>
           {error && (
-            <p className="mt-4 rounded-xl bg-[#fbeeed] px-3 py-2 text-sm text-[#a33b33]">{errors[error] || "Sign-in failed."}</p>
+            <p className="mt-4 rounded-xl bg-[#fbeeed] px-3 py-2 text-sm text-[#a33b33]">{errors[error] || t("Sign-in failed.")}</p>
           )}
           <div className="mt-5">
             <CustomerLoginForm next={next} />
           </div>
           <div className="my-5 flex items-center gap-3 text-xs text-ink-soft">
             <span className="h-px flex-1 bg-sand" />
-            or
+            {t("or")}
             <span className="h-px flex-1 bg-sand" />
           </div>
-          <a href={href} className="btn btn-secondary w-full">Continue with Google</a>
+          <a href={href} className="btn btn-secondary w-full">{t("Continue with Google")}</a>
           <p className="mt-4 text-center text-sm text-ink-soft">
-            First time here?{" "}
+            {t("First time here?")}{" "}
             <Link href={`/account/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-brand hover:underline">
-              Create an account
+              {t("Create an account")}
             </Link>
           </p>
         </div>

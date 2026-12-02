@@ -11,6 +11,20 @@ export function whatsappLink(message?: string): string {
   return `https://wa.me/${digits}${query}`;
 }
 
+export function customerWhatsappLink(phone: string, message?: string): string {
+  const raw = phone.replace(/[^0-9]/g, "");
+  const countryCode = store.whatsapp.replace(/[^0-9]/g, "").slice(0, 2);
+  let digits = raw;
+
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  else if (digits.startsWith("0")) digits = `${countryCode}${digits.slice(1)}`;
+
+  if (!digits) return whatsappLink(message);
+
+  const query = message ? `?text=${encodeURIComponent(message)}` : "";
+  return `https://wa.me/${digits}${query}`;
+}
+
 export function telLink(): string {
   return `tel:${store.phone.replace(/\s/g, "")}`;
 }

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { store } from "@/lib/store";
 import { getCurrentAdmin, getCurrentCustomerId } from "@/lib/session";
+import { getT } from "@/lib/i18n-server";
 import { BrandMark } from "./brand-mark";
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export async function Logo({ compact = false }: { compact?: boolean }) {
+  const t = await getT();
   return (
     <span className="flex items-center gap-2.5">
       <BrandMark className="h-11 w-11 shadow-sm" />
@@ -13,7 +15,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
             {store.name}
           </span>
           <span className="block text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-soft">
-            Care essentials
+            {t("Care essentials")}
           </span>
         </span>
       )}
@@ -22,6 +24,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 }
 
 export async function SiteHeader({ active }: { active?: "shop" | "cart" }) {
+  const t = await getT();
   const [customerId, admin] = await Promise.all([
     getCurrentCustomerId(),
     getCurrentAdmin(),
@@ -41,7 +44,7 @@ export async function SiteHeader({ active }: { active?: "shop" | "cart" }) {
               active === "shop" ? "text-brand" : ""
             }`}
           >
-            Shop
+            {t("Shop")}
           </Link>
           <Link
             href="/cart"
@@ -49,53 +52,53 @@ export async function SiteHeader({ active }: { active?: "shop" | "cart" }) {
               active === "cart" ? "text-brand" : ""
             }`}
           >
-            Cart
+            {t("Cart")}
           </Link>
           {admin ? (
             <Link
               href="/admin"
               className="rounded-full px-3 py-2 transition hover:bg-white hover:text-ink"
             >
-              Admin panel
+              {t("Admin panel")}
             </Link>
           ) : signedIn ? (
             <Link
               href="/account"
               className="rounded-full px-3 py-2 transition hover:bg-white hover:text-ink"
             >
-              My account
+              {t("My account")}
             </Link>
           ) : (
             <Link
               href="/account/signup"
               className="rounded-full px-3 py-2 transition hover:bg-white hover:text-ink"
             >
-              Sign up
+              {t("Sign up")}
             </Link>
           )}
           <Link
             href="/#contact"
             className="rounded-full px-3 py-2 transition hover:bg-white hover:text-ink"
           >
-            Contact
+            {t("Contact")}
           </Link>
         </nav>
         <div className="flex items-center gap-2">
           {admin ? (
             <Link href="/admin" className="btn btn-secondary hidden sm:inline-flex">
-              Admin panel
+              {t("Admin panel")}
             </Link>
           ) : signedIn ? (
             <Link href="/account" className="btn btn-secondary hidden sm:inline-flex">
-              My account
+              {t("My account")}
             </Link>
           ) : (
             <Link href="/account/login" className="btn btn-secondary">
-              Sign in
+              {t("Sign in")}
             </Link>
           )}
           <Link href="/cart" className="btn btn-primary">
-            Cart
+            {t("Cart")}
           </Link>
         </div>
       </div>

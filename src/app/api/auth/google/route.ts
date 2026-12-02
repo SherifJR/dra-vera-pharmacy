@@ -2,33 +2,30 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_SECURE } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
+import { googleCallbackUrl, googleCredentials } from "@/lib/google-auth";
 
 export const dynamic = "force-dynamic";
 
-function appOrigin(request: NextRequest): string {
-  return (process.env.APP_URL || request.nextUrl.origin).replace(/\/+$/, "");
-}
-
 export async function GET(request: NextRequest) {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const credentials = googleCredentials();
 
-  if (!clientId || !clientSecret) {
+  if (!credentials) {
     return NextResponse.redirect(
       new URL("/account/login?error=google_not_configured", request.url),
     );
   }
+
+  const { clientId } = credentials;
 
   const next = safeNextPath(
     request.nextUrl.searchParams.get("next"),
     "/account",
   );
   const state = randomBytes(24).toString("base64url");
-  const origin = appOrigin(request);
 
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authUrl.searchParams.set("client_id", clientId);
-  authUrl.searchParams.set("redirect_uri", `${origin}/api/auth/google/callback`);
+  authUrl.searchParams.set("redirect_uri", googleCallbackUrl(request));
   authUrl.searchParams.set("response_type", "code");
   authUrl.searchParams.set("scope", "openid email profile");
   authUrl.searchParams.set("state", state);

@@ -180,11 +180,30 @@ Set these in `.env` (see `.env.example`):
 | `ADMIN_PASSWORD`         | Seed admin password (first run only)                  |
 | `SESSION_SECRET`         | Secret used to sign admin sessions — change in production |
 | `COOKIE_SECURE`          | `true` on HTTPS, `false` on plain HTTP (default: true in production) |
+| `GOOGLE_CLIENT_ID`       | Google OAuth client ID (required for Google sign-in)   |
+| `GOOGLE_CLIENT_SECRET`   | Google OAuth client secret (required for Google sign-in) |
+| `APP_URL`                | Public site URL used as a fallback OAuth callback origin |
 | `SITE_ADDRESS`           | Docker/Caddy domain for automatic HTTPS (optional)    |
 | `POSTGRES_PASSWORD`      | Password for the bundled Compose PostgreSQL service   |
 
 When `DATABASE_URL` contains `sslmode=require`, the app connects with TLS.
 Hostless database URLs typically include that parameter.
+
+## Enable Google sign-in
+
+If the sign-in page says "Google sign-in is not configured yet", both
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are empty:
+
+1. In Google Cloud Console, create or open an OAuth 2.0 Client ID (Web application).
+2. Add `https://your-domain/api/auth/google/callback` to **Authorized redirect URIs**
+   (use `http://localhost:3000/api/auth/google/callback` for local development).
+3. Copy the client ID and secret into `.env` (or the deployment environment variables)
+   and restart the app. `APP_URL` should match your public site URL.
+4. Put the site on the same domain in the browser that Google redirects to; the
+   callback origin is derived from the incoming request (forwarded host first),
+   with `APP_URL` as a fallback.
+
+Email/password sign-in keeps working when Google credentials are not set.
 
 ## How stock works
 

@@ -8,11 +8,11 @@ export function formatPrice(value: number): string {
   })}`;
 }
 
-export function formatDate(value: string): string {
+export function formatDate(value: string, locale: string = "en"): string {
   const iso = value.includes("T") ? value : `${value.replace(" ", "T")}Z`;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("en-GB", {
+  return date.toLocaleString(locale === "ar" ? "ar-EG" : "en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -21,11 +21,16 @@ export function formatDate(value: string): string {
   });
 }
 
-export function stockLabel(available: number): {
+export function stockLabel(
+  available: number,
+  t: (text: string, vars?: Record<string, string | number>) => string = (text) => text,
+): {
   label: string;
   tone: "green" | "amber" | "red";
 } {
-  if (available <= 0) return { label: "Out of stock", tone: "red" };
-  if (available <= 5) return { label: `${available} left in stock`, tone: "amber" };
-  return { label: "In stock", tone: "green" };
+  if (available <= 0) return { label: t("Out of stock"), tone: "red" };
+  if (available <= 5) {
+    return { label: t("{count} left in stock", { count: available }), tone: "amber" };
+  }
+  return { label: t("In stock"), tone: "green" };
 }

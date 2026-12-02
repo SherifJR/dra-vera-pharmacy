@@ -2,19 +2,21 @@
 
 import { usePathname } from "next/navigation";
 import { whatsappLink } from "@/lib/store";
+import { useLocale } from "@/components/locale-provider";
 
 export function WhatsAppFloat() {
   const pathname = usePathname();
+  const { t } = useLocale();
 
   if (pathname.startsWith("/admin")) return null;
 
   return (
     <a
-      href={whatsappLink("Hello! I would like to chat with you.")}
+      href={whatsappLink(t("Hello! I would like to chat with you."))}
       target="_blank"
       rel="noreferrer"
-      aria-label="Chat with us on WhatsApp"
-      title="Chat with us on WhatsApp"
+      aria-label={t("Chat with us on WhatsApp")}
+      title={t("Chat with us on WhatsApp")}
       className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105 hover:bg-[#1ebe5b] focus:outline-none focus:ring-4 focus:ring-[#25D366]/30"
     >
       <svg viewBox="0 0 32 32" aria-hidden="true" className="h-8 w-8 fill-current">

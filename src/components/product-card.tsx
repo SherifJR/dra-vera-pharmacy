@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
 import type { ProductWithAvailability } from "@/lib/data";
+import { getT } from "@/lib/i18n-server";
 import { ProductImage, StockBadge } from "./product-image";
 
-export function ProductCard({ product }: { product: ProductWithAvailability }) {
+export async function ProductCard({ product }: { product: ProductWithAvailability }) {
+  const t = await getT();
   const soldOut = product.available <= 0;
 
   return (
@@ -46,7 +48,7 @@ export function ProductCard({ product }: { product: ProductWithAvailability }) {
               href={`/products/${product.id}`}
               className="btn btn-secondary px-3.5 py-2 text-[0.8rem]"
             >
-              View
+              {t("View")}
             </Link>
             <Link
               href={`/products/${product.id}#order`}
@@ -56,7 +58,7 @@ export function ProductCard({ product }: { product: ProductWithAvailability }) {
                   : "btn-primary"
               }`}
             >
-              {soldOut ? "Book" : "Order"}
+              {t(soldOut ? "Book" : "Order")}
             </Link>
           </div>
         </div>

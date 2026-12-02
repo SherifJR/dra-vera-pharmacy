@@ -4,13 +4,18 @@ import { AdminNav } from "@/components/admin-nav";
 import { BrandMark } from "@/components/brand-mark";
 import { requireAdmin } from "@/lib/session";
 import { store } from "@/lib/store";
+import { getT } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Admin" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Admin") };
+}
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const admin = await requireAdmin();
+  const t = await getT();
 
   return (
     <div className="min-h-screen bg-cream lg:flex">
@@ -20,7 +25,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <span className="leading-tight">
             <span className="block text-sm font-bold text-ink">{store.name}</span>
             <span className="block text-[0.65rem] font-medium uppercase tracking-[0.16em] text-ink-soft">
-              Staff panel
+              {t("Staff panel")}
             </span>
           </span>
         </Link>
@@ -30,7 +35,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <div className="mt-auto space-y-3 border-t border-sand pt-4">
           <div className="rounded-xl bg-white px-3 py-2.5">
             <p className="text-[0.65rem] uppercase tracking-[0.14em] text-ink-soft">
-              Signed in as
+              {t("Signed in as")}
             </p>
             <p className="mt-0.5 truncate text-sm font-semibold text-ink">
               {admin.username}
@@ -40,14 +45,15 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
             href="/"
             className="block rounded-xl px-3 py-2 text-sm text-ink-soft transition hover:bg-white hover:text-ink"
           >
-            View storefront ↗
+            {t("View storefront ↗")}
           </Link>
           <form action={logoutAction}>
             <button
               type="submit"
               className="w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-[#a33b33] transition hover:bg-[#fbeeed]"
             >
-              Sign out
+                {t("Sign out")}
+
             </button>
           </form>
         </div>
@@ -65,7 +71,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
                 type="submit"
                 className="rounded-full border border-sand bg-white px-3 py-1.5 text-xs font-semibold text-[#a33b33]"
               >
-                Sign out
+              {t("Sign out")}
+
               </button>
             </form>
           </div>

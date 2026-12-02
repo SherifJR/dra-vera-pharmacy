@@ -1,6 +1,7 @@
 "use server";
 
 import { ensureDb } from "@/lib/db";
+import { getT } from "@/lib/i18n-server";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { safeNextPath } from "@/lib/redirect";
 import {
@@ -22,12 +23,13 @@ export async function loginAction(
   _prevState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
+  const t = await getT();
   const identifier = clean(formData.get("identifier")).toLowerCase();
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(clean(formData.get("next")) || null, "/account");
 
   if (!identifier || !password) {
-    return { error: "Please enter your email/username and password." };
+    return { error: t("Please enter your email/username and password.") };
   }
 
   const pool = await ensureDb();
@@ -48,15 +50,15 @@ export async function loginAction(
   const user = rows[0];
 
   if (!user) {
-    return { error: "Incorrect email/username or password." };
+    return { error: t("Incorrect email/username or password.") };
   }
   if (!user.password_hash) {
     return {
-      error: "This account uses Google sign-in. Please continue with Google.",
+      error: t("This account uses Google sign-in. Please continue with Google."),
     };
   }
   if (!verifyPassword(password, user.password_hash)) {
-    return { error: "Incorrect email/username or password." };
+    return { error: t("Incorrect email/username or password.") };
   }
 
   if (user.role === "admin") {
@@ -74,6 +76,7 @@ export async function customerSignupAction(
   _prevState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
+  const t = await getT();
   const name = clean(formData.get("name"));
   const email = clean(formData.get("email")).toLowerCase();
   const phone = clean(formData.get("phone"));
@@ -82,19 +85,19 @@ export async function customerSignupAction(
   const next = safeNextPath(clean(formData.get("next")) || null, "/account");
 
   if (name.length < 2 || name.length > 80) {
-    return { error: "Please enter your full name." };
+    return { error: t("Please enter your full name.") };
   }
   if (!validEmail(email)) {
-    return { error: "Please enter a valid email address." };
+    return { error: t("Please enter a valid email address.") };
   }
   if (!validPhone(phone)) {
-    return { error: "Please enter a valid phone number." };
+    return { error: t("Please enter a valid phone number.") };
   }
   if (password.length < 8) {
-    return { error: "Password must be at least 8 characters long." };
+    return { error: t("Password must be at least 8 characters long.") };
   }
   if (password !== confirm) {
-    return { error: "Passwords do not match." };
+    return { error: t("Passwords do not match.") };
   }
 
   const pool = await ensureDb();
@@ -103,7 +106,7 @@ export async function customerSignupAction(
     [email],
   );
   if (existing.rows[0]) {
-    return { error: "An account with this email already exists. Please sign in." };
+    return { error: t("An account with this email already exists. Please sign in.") };
   }
 
   const inserted = await pool.query<{ id: number }>(

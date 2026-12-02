@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { ensureDb } from "@/lib/db";
+import { getT } from "@/lib/i18n-server";
 import { getCurrentAdmin, getCurrentCustomerId } from "@/lib/session";
 import { validPhone } from "@/lib/validate";
 import { revalidatePath } from "next/cache";
@@ -33,11 +34,12 @@ export async function checkoutAction(
   _prevState: CheckoutState,
   formData: FormData,
 ): Promise<CheckoutState> {
+  const t = await getT();
   const userId = await getCurrentCustomerId();
   if (!userId) {
     return {
       status: "error",
-      error: "Please sign in before checking out.",
+      error: t("Please sign in before checking out."),
       requiresSignIn: true,
     };
   }
@@ -48,11 +50,11 @@ export async function checkoutAction(
     if (!Array.isArray(parsed)) throw new Error("Invalid cart");
     incoming = parsed as IncomingItem[];
   } catch {
-    return { status: "error", error: "Your cart could not be read. Please refresh and try again." };
+    return { status: "error", error: t("Your cart could not be read. Please refresh and try again.") };
   }
 
   if (incoming.length === 0 || incoming.length > 20) {
-    return { status: "error", error: "Your cart is empty or has too many different items." };
+    return { status: "error", error: t("Your cart is empty or has too many different items.") };
   }
 
   const quantities = new Map<number, number>();
@@ -60,17 +62,17 @@ export async function checkoutAction(
     const productId = Number(item.productId);
     const quantity = Number(item.quantity);
     if (!Number.isInteger(productId) || productId <= 0) {
-      return { status: "error", error: "Your cart contains an invalid product." };
+      return { status: "error", error: t("Your cart contains an invalid product.") };
     }
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
-      return { status: "error", error: "Each quantity must be between 1 and 50." };
+      return { status: "error", error: t("Each quantity must be between 1 and 50.") };
     }
     quantities.set(productId, (quantities.get(productId) || 0) + quantity);
   }
 
   for (const quantity of quantities.values()) {
     if (quantity > 50) {
-      return { status: "error", error: "The maximum quantity per product is 50." };
+      return { status: "error", error: t("The maximum quantity per product is 50.") };
     }
   }
 
@@ -87,7 +89,7 @@ export async function checkoutAction(
   );
   const profile = profileResult.rows[0];
   if (!profile || profile.role !== "customer") {
-    return { status: "error", error: "Your account could not be found. Please sign in again." };
+    return { status: "error", error: t("Your account could not be found. Please sign in again.") };
   }
 
   const name = clean(formData.get("name")) || profile.name;
@@ -96,10 +98,10 @@ export async function checkoutAction(
   const email = profile.email || "";
 
   if (name.length < 2 || name.length > 80) {
-    return { status: "error", error: "Please enter your full name." };
+    return { status: "error", error: t("Please enter your full name.") };
   }
   if (!validPhone(phone)) {
-    return { status: "error", error: "Please enter a valid phone number." };
+    return { status: "error", error: t("Please enter a valid phone number.") };
   }
 
   const client = await pool.connect();
@@ -135,7 +137,7 @@ export async function checkoutAction(
     for (const id of ids) {
       if (!products.has(id)) {
         await client.query("ROLLBACK");
-        return { status: "error", error: "One of the products in your cart no longer exists." };
+        return { status: "error", error: t("One of the products in your cart no longer exists.") };
       }
     }
 
@@ -165,7 +167,9 @@ export async function checkoutAction(
         await client.query("ROLLBACK");
         return {
           status: "error",
-          error: `${product.name} is no longer available in the shop.`,
+          error: t("{name} is no longer available in the shop.", {
+            name: product.name,
+          }),
         };
       }
 

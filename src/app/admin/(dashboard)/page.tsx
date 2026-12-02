@@ -3,10 +3,13 @@ import { getDashboardStats, listOrders, listProducts } from "@/lib/data";
 import { formatDate, formatPrice } from "@/lib/format";
 import { StatusBadge, TypeBadge } from "@/components/order-badges";
 import { ProductImage } from "@/components/product-image";
+import { getLocale, getT } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
+  const t = await getT();
+  const locale = await getLocale();
   const [stats, recentOrders, products] = await Promise.all([
     getDashboardStats(),
     listOrders({ limit: 8 }),
@@ -18,33 +21,33 @@ export default async function AdminDashboardPage() {
 
   const cards = [
     {
-      label: "Active products",
+      label: t("Active products"),
       value: stats.activeProducts.toString(),
-      hint: "Visible in the shop",
+      hint: t("Visible in the shop"),
       tone: "bg-brand-soft text-brand",
     },
     {
-      label: "Units in stock",
+      label: t("Units in stock"),
       value: stats.stockUnits.toString(),
-      hint: "Across all products",
+      hint: t("Across all products"),
       tone: "bg-cream text-ink-soft",
     },
     {
-      label: "Pending orders",
+      label: t("Pending orders"),
       value: stats.pendingOrders.toString(),
-      hint: "Need confirmation",
+      hint: t("Need confirmation"),
       tone: "bg-accent-soft text-[#8a5a12]",
     },
     {
-      label: "Bookings waiting",
+      label: t("Bookings waiting"),
       value: stats.pendingBookings.toString(),
-      hint: "Restock & notify",
+      hint: t("Restock & notify"),
       tone: "bg-[#efe6f7] text-[#6d4b8f]",
     },
     {
-      label: "Customers",
+      label: t("Customers"),
       value: stats.customers.toString(),
-      hint: "Registered customers",
+      hint: t("Registered customers"),
       tone: "bg-[#e4f2e9] text-[#1c6b4a]",
     },
   ];
@@ -54,21 +57,21 @@ export default async function AdminDashboardPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-            Overview
+            {t("Overview")}
           </p>
           <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Welcome back
+            {t("Welcome back")}
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Manage categories, products, orders/bookings, customers and sales.
+            {t("Manage categories, products, orders/bookings, customers and sales.")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/categories" className="btn btn-secondary">
-            Categories
+            {t("Categories")}
           </Link>
           <Link href="/admin/products/new" className="btn btn-primary">
-            + Add product
+            {t("+ Add product")}
           </Link>
         </div>
       </div>
@@ -92,18 +95,18 @@ export default async function AdminDashboardPage() {
       <div className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
         <section className="card overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-sand px-5 py-4">
-            <h2 className="font-semibold text-ink">Recent activity</h2>
+            <h2 className="font-semibold text-ink">{t("Recent activity")}</h2>
             <Link
               href="/admin/orders"
               className="text-xs font-semibold text-brand hover:underline"
             >
-              View all →
+              {t("View all →")}
             </Link>
           </div>
 
           {recentOrders.length === 0 ? (
             <p className="px-5 py-12 text-center text-sm text-ink-soft">
-              No orders or bookings yet.
+              {t("No orders or bookings yet.")}
             </p>
           ) : (
             <ul className="divide-y divide-sand/70">
@@ -133,7 +136,7 @@ export default async function AdminDashboardPage() {
                       {formatPrice(order.quantity * order.product_price)}
                     </p>
                     <p className="text-[0.68rem] text-ink-soft">
-                      {formatDate(order.created_at)}
+                      {formatDate(order.created_at, locale)}
                     </p>
                   </div>
                   <StatusBadge status={order.status} type={order.type} />
@@ -145,31 +148,31 @@ export default async function AdminDashboardPage() {
 
         <div className="space-y-5">
           <section className="card p-5">
-            <h2 className="font-semibold text-ink">Completed revenue</h2>
+            <h2 className="font-semibold text-ink">{t("Completed revenue")}</h2>
             <p className="mt-2 text-3xl font-bold tracking-tight text-brand">
               {formatPrice(stats.completedRevenue)}
             </p>
             <p className="mt-1 text-xs text-ink-soft">
-              From recorded sales.
+              {t("From recorded sales.")}
             </p>
             <Link href="/admin/sales" className="mt-3 inline-flex text-xs font-semibold text-brand hover:underline">
-              View sales →
+              {t("View sales →")}
             </Link>
           </section>
 
           <section className="card overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b border-sand px-5 py-4">
-              <h2 className="font-semibold text-ink">Needs attention</h2>
+              <h2 className="font-semibold text-ink">{t("Needs attention")}</h2>
               <Link
                 href="/admin/products"
                 className="text-xs font-semibold text-brand hover:underline"
               >
-                Manage →
+                {t("Manage →")}
               </Link>
             </div>
             {lowStock.length === 0 ? (
               <p className="px-5 py-8 text-center text-sm text-ink-soft">
-                Everything is well stocked.
+                {t("Everything is well stocked.")}
               </p>
             ) : (
               <ul className="divide-y divide-sand/70">
@@ -183,7 +186,7 @@ export default async function AdminDashboardPage() {
                         {product.name}
                       </p>
                       <p className="text-[0.68rem] text-ink-soft">
-                        {product.active ? "Active" : "Archived"}
+                        {t(product.active ? "Active" : "Archived")}
                       </p>
                     </div>
                     <span
@@ -194,8 +197,8 @@ export default async function AdminDashboardPage() {
                       }`}
                     >
                       {product.available <= 0
-                        ? "Out of stock"
-                        : `${product.available} left`}
+                        ? t("Out of stock")
+                        : t("{count} left", { count: product.available })}
                     </span>
                   </li>
                 ))}

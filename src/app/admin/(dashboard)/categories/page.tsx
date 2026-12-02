@@ -1,9 +1,13 @@
 import { ensureDb } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/session";
+import { getT } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Categories" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("Categories") };
+}
 
 async function addCategory(formData: FormData) {
   "use server";
@@ -30,6 +34,7 @@ async function deleteCategory(formData: FormData) {
 
 export default async function AdminCategoriesPage() {
   await requireAdmin();
+  const t = await getT();
   const pool = await ensureDb();
   const { rows } = await pool.query<{ id: number; name: string; count: number }>(
     `SELECT c.id, c.name, COUNT(p.id)::int AS count
@@ -41,22 +46,24 @@ export default async function AdminCategoriesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Categories</h1>
-        <p className="mt-1 text-sm text-ink-soft">Create categories and assign products to them.</p>
+        <h1 className="text-2xl font-bold text-ink">{t("Categories")}</h1>
+        <p className="mt-1 text-sm text-ink-soft">
+          {t("Create categories and assign products to them.")}
+        </p>
       </div>
       <div className="card p-5">
         <form action={addCategory} className="flex flex-wrap gap-2">
           <input name="name" className="field sm:w-72" required />
-          <button className="btn btn-primary">Add category</button>
+          <button className="btn btn-primary">{t("Add category")}</button>
         </form>
       </div>
       <div className="card overflow-hidden">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-sand bg-cream-soft">
             <tr>
-              <th className="px-5 py-3">Category</th>
-              <th className="px-5 py-3">Products</th>
-              <th className="px-5 py-3 text-right">Actions</th>
+              <th className="px-5 py-3">{t("Category")}</th>
+              <th className="px-5 py-3">{t("Products")}</th>
+              <th className="px-5 py-3 text-right">{t("Actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-sand/70">
@@ -67,7 +74,7 @@ export default async function AdminCategoriesPage() {
                 <td className="px-5 py-3 text-right">
                   <form action={deleteCategory}>
                     <input type="hidden" name="name" value={row.name} />
-                    <button className="text-xs font-semibold text-[#a33b33]">Remove</button>
+                    <button className="text-xs font-semibold text-[#a33b33]">{t("Remove")}</button>
                   </form>
                 </td>
               </tr>

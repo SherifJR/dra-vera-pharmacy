@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addToCart } from "@/lib/cart";
+import { useLocale } from "@/components/locale-provider";
 
 export function AddToCartButton({
   productId,
@@ -10,6 +11,7 @@ export function AddToCartButton({
   productId: number;
   available: number;
 }) {
+  const { t } = useLocale();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const max = Math.max(1, Math.min(50, available));
@@ -24,7 +26,7 @@ export function AddToCartButton({
   if (available <= 0) {
     return (
       <a href="#order" className="btn btn-secondary w-full">
-        Book this product
+        {t("Book this product")}
       </a>
     );
   }
@@ -44,11 +46,11 @@ export function AddToCartButton({
           className="field w-24"
         />
         <button type="button" onClick={handleAdd} className="btn btn-primary flex-1">
-          {added ? "Added to cart" : "Add to cart"}
+          {t(added ? "Added to cart" : "Add to cart")}
         </button>
       </div>
       <p className="text-[0.7rem] text-ink-soft">
-        {available} available right now. You can order or book in cart at checkout.
+        {t("{count} available right now. You can order or book in cart at checkout.", { count: available })}
       </p>
     </div>
   );

@@ -6,6 +6,7 @@ import { checkoutAction, type CheckoutState } from "@/app/actions/orders";
 import { clearCart, readCart, updateCartItem, type CartItem } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { ProductImage } from "./product-image";
+import { useLocale } from "@/components/locale-provider";
 
 type ProductInfo = {
   id: number;
@@ -20,6 +21,7 @@ type ProductInfo = {
 const initialState: CheckoutState = { status: "idle" };
 
 export function CartView() {
+  const { t } = useLocale();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [products, setProducts] = useState<ProductInfo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,30 +107,32 @@ export function CartView() {
   }
 
   if (loading) {
-    return <p className="text-sm text-ink-soft">Loading cart…</p>;
+    return <p className="text-sm text-ink-soft">{t("Loading cart…")}</p>;
   }
 
   if (result.status === "success") {
     return (
       <div className="card p-6">
-        <h1 className="text-2xl font-bold text-ink">Request sent</h1>
+        <h1 className="text-2xl font-bold text-ink">{t("Request sent")}</h1>
         <p className="mt-2 text-sm text-ink-soft">
-          Your order/booking request was sent. We will contact you by phone to confirm.
+          {t("Your order/booking request was sent. We will contact you by phone to confirm.")}
         </p>
         <div className="mt-4 space-y-2 text-sm text-ink">
           {result.results.map((item) => (
             <p key={item.productId}>
-              {item.productName}: {item.ordered} ordered
-              {item.booked > 0 ? `, ${item.booked} booked` : ""}
+              {item.productName}: {t("{count} ordered", { count: item.ordered })}
+              {item.booked > 0
+                ? `, ${t("{count} booked", { count: item.booked })}`
+                : ""}
             </p>
           ))}
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link href="/account" className="btn btn-primary">
-            My account
+            {t("My account")}
           </Link>
           <Link href="/" className="btn btn-secondary">
-            Continue shopping
+            {t("Continue shopping")}
           </Link>
         </div>
       </div>
@@ -138,10 +142,12 @@ export function CartView() {
   if (merged.length === 0) {
     return (
       <div className="card p-10 text-center">
-        <h1 className="text-xl font-bold text-ink">Your cart is empty</h1>
-        <p className="mt-2 text-sm text-ink-soft">Add products to start your order.</p>
+        <h1 className="text-xl font-bold text-ink">{t("Your cart is empty")}</h1>
+        <p className="mt-2 text-sm text-ink-soft">
+          {t("Add products to start your order.")}
+        </p>
         <Link href="/" className="btn btn-primary mt-5">
-          Browse shop
+          {t("Browse shop")}
         </Link>
       </div>
     );
@@ -172,10 +178,12 @@ export function CartView() {
                 {formatPrice(row.product.price)}
               </p>
               {row.product.available <= 0 ? (
-                <p className="mt-1 text-xs text-accent">Will be booked (out of stock)</p>
+                <p className="mt-1 text-xs text-accent">
+                  {t("Will be booked (out of stock)")}
+                </p>
               ) : (
                 <p className="mt-1 text-xs text-ink-soft">
-                  {row.product.available} available
+                  {t("{count} available", { count: row.product.available })}
                 </p>
               )}
             </div>
@@ -195,20 +203,20 @@ export function CartView() {
                 onClick={() => changeQuantity(row.item.productId, 0)}
                 className="btn btn-secondary"
               >
-                Remove
+                {t("Remove")}
               </button>
             </div>
           </div>
         ))}
       </div>
       <div className="card h-fit p-5">
-        <h2 className="text-lg font-bold text-ink">Checkout details</h2>
+        <h2 className="text-lg font-bold text-ink">{t("Checkout details")}</h2>
         <p className="mt-1 text-xs text-ink-soft">
-          You must be signed in to place an order/booking.
+          {t("You must be signed in to place an order/booking.")}
         </p>
         <div className="mt-4 space-y-3">
           <div>
-            <label className="label">Full name</label>
+            <label className="label">{t("Full name")}</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -216,7 +224,7 @@ export function CartView() {
             />
           </div>
           <div>
-            <label className="label">Phone number</label>
+            <label className="label">{t("Phone number")}</label>
             <input
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -224,7 +232,7 @@ export function CartView() {
             />
           </div>
           <div>
-            <label className="label">Notes (optional)</label>
+            <label className="label">{t("Notes (optional)")}</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -234,7 +242,7 @@ export function CartView() {
           </div>
         </div>
         <div className="mt-4 flex items-center justify-between border-t border-sand pt-4">
-          <span className="text-sm text-ink-soft">Total (max price)</span>
+          <span className="text-sm text-ink-soft">{t("Total (max price)")}</span>
           <span className="text-lg font-bold text-ink">{formatPrice(total)}</span>
         </div>
         {result.status === "error" && (
@@ -244,7 +252,7 @@ export function CartView() {
         )}
         {result.status === "error" && result.requiresSignIn && (
           <Link href="/account/login?next=/cart" className="btn btn-primary mt-3 w-full">
-            Sign in
+            {t("Sign in")}
           </Link>
         )}
         {!(result.status === "error" && result.requiresSignIn) && (
@@ -254,11 +262,11 @@ export function CartView() {
             onClick={submit}
             className="btn btn-primary mt-4 w-full"
           >
-            {pending ? "Sending…" : "Send request"}
+            {t(pending ? "Sending…" : "Send request")}
           </button>
         )}
         <p className="mt-2 text-[0.7rem] text-ink-soft">
-          Orders for available items, bookings for out of stock. We contact you by phone.
+          {t("Orders for available items, bookings for out of stock. We contact you by phone.")}
         </p>
       </div>
     </div>

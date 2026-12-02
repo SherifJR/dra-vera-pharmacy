@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { customerSignupAction, type LoginState } from "@/app/actions/auth";
+import { useLocale } from "@/components/locale-provider";
 
 const initialState: LoginState = {};
 
@@ -10,13 +11,14 @@ export function CustomerSignupForm({ next }: { next: string }) {
     customerSignupAction,
     initialState,
   );
+  const { t } = useLocale();
 
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="next" value={next} />
       <div>
         <label htmlFor="name" className="label">
-          Full name
+          {t("Full name")}
         </label>
         <input
           id="name"
@@ -30,7 +32,7 @@ export function CustomerSignupForm({ next }: { next: string }) {
       </div>
       <div>
         <label htmlFor="email" className="label">
-          Email
+          {t("Email")}
         </label>
         <input
           id="email"
@@ -43,7 +45,7 @@ export function CustomerSignupForm({ next }: { next: string }) {
       </div>
       <div>
         <label htmlFor="phone" className="label">
-          Phone number
+          {t("Phone number")}
         </label>
         <input
           id="phone"
@@ -56,7 +58,7 @@ export function CustomerSignupForm({ next }: { next: string }) {
       </div>
       <div>
         <label htmlFor="password" className="label">
-          Password
+          {t("Password")}
         </label>
         <input
           id="password"
@@ -68,12 +70,12 @@ export function CustomerSignupForm({ next }: { next: string }) {
           className="field"
         />
         <p className="mt-1.5 text-[0.7rem] text-ink-soft">
-          At least 8 characters.
+          {t("At least 8 characters.")}
         </p>
       </div>
       <div>
         <label htmlFor="confirm" className="label">
-          Confirm password
+          {t("Confirm password")}
         </label>
         <input
           id="confirm"
@@ -97,7 +99,7 @@ export function CustomerSignupForm({ next }: { next: string }) {
         disabled={pending}
         className="btn btn-primary w-full py-3 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {pending ? "Creating account…" : "Create account"}
+        {t(pending ? "Creating account…" : "Create account")}
       </button>
     </form>
   );

@@ -1,6 +1,7 @@
 "use server";
 
 import { ensureDb } from "@/lib/db";
+import { getT } from "@/lib/i18n-server";
 import { getCurrentCustomerId, requireCustomer } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
 import { validPhone } from "@/lib/validate";
@@ -18,9 +19,10 @@ export async function updateProfileAction(
   _prevState: ProfileState,
   formData: FormData,
 ): Promise<ProfileState> {
+  const t = await getT();
   const userId = await getCurrentCustomerId();
   if (!userId) {
-    return { error: "Your session expired. Please sign in again." };
+    return { error: t("Your session expired. Please sign in again.") };
   }
 
   const name = clean(formData.get("name"));
@@ -28,10 +30,10 @@ export async function updateProfileAction(
   const next = safeNextPath(clean(formData.get("next")) || null, "/account");
 
   if (name.length < 2 || name.length > 80) {
-    return { error: "Please enter your full name." };
+    return { error: t("Please enter your full name.") };
   }
   if (!validPhone(phone)) {
-    return { error: "Please enter a valid phone number." };
+    return { error: t("Please enter a valid phone number.") };
   }
 
   const pool = await ensureDb();
@@ -48,15 +50,16 @@ export async function saveProfileAction(
   _prevState: ProfileState,
   formData: FormData,
 ): Promise<ProfileState> {
+  const t = await getT();
   const userId = await requireCustomer("/account");
   const name = clean(formData.get("name"));
   const phone = clean(formData.get("phone"));
 
   if (name.length < 2 || name.length > 80) {
-    return { error: "Please enter your full name." };
+    return { error: t("Please enter your full name.") };
   }
   if (!validPhone(phone)) {
-    return { error: "Please enter a valid phone number." };
+    return { error: t("Please enter a valid phone number.") };
   }
 
   const pool = await ensureDb();

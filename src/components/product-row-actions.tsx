@@ -5,6 +5,7 @@ import {
   deleteProductAction,
   toggleProductAction,
 } from "@/app/actions/products";
+import { useLocale } from "@/components/locale-provider";
 
 export function ProductRowActions({
   id,
@@ -13,13 +14,14 @@ export function ProductRowActions({
   id: number;
   active: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <div className="flex flex-wrap items-center justify-end gap-1.5">
       <Link
         href={`/admin/products/${id}`}
         className="rounded-full border border-sand bg-white px-3 py-1.5 text-[0.7rem] font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand"
       >
-        Edit
+        {t("Edit")}
       </Link>
 
       <form action={toggleProductAction}>
@@ -29,7 +31,7 @@ export function ProductRowActions({
           type="submit"
           className="rounded-full border border-sand bg-white px-3 py-1.5 text-[0.7rem] font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand"
         >
-          {active ? "Hide" : "Show"}
+          {t(active ? "Hide" : "Show")}
         </button>
       </form>
 
@@ -37,7 +39,7 @@ export function ProductRowActions({
         action={deleteProductAction}
         onSubmit={(event) => {
           const ok = window.confirm(
-            "Delete this product? If it has past orders it will be archived so the history is kept.",
+            t("Delete this product? If it has past orders it will be archived so the history is kept."),
           );
           if (!ok) event.preventDefault();
         }}
@@ -47,7 +49,7 @@ export function ProductRowActions({
           type="submit"
           className="rounded-full border border-[#e7c4c1] bg-white px-3 py-1.5 text-[0.7rem] font-semibold text-[#a33b33] transition hover:bg-[#fbeeed]"
         >
-          Delete
+          {t("Delete")}
         </button>
       </form>
     </div>

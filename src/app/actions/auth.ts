@@ -121,6 +121,69 @@ export async function customerSignupAction(
   redirect(next.startsWith("/admin") ? "/account" : next);
 }
 
+function phonesMatch(a: string, b: string): boolean {
+  const first = a.replace(/\D/g, "");
+  const second = b.replace(/\D/g, "");
+  if (!first || !second) return false;
+  if (first === second) return true;
+  return (
+    first.length >= 7 &&
+    second.length >= 7 &&
+    (first.endsWith(second) || second.endsWith(first))
+  );
+}
+
+export async function resetPasswordAction(
+  _prevState: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
+  const t = await getT();
+  const email = clean(formData.get("email")).toLowerCase();
+  const phone = clean(formData.get("phone"));
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  const next = safeNextPath(clean(formData.get("next")) || null, "/account");
+
+  if (!validEmail(email)) {
+    return { error: t("Please enter a valid email address.") };
+  }
+  if (!validPhone(phone)) {
+    return { error: t("Please enter a valid phone number.") };
+  }
+  if (password.length < 8) {
+    return { error: t("Password must be at least 8 characters long.") };
+  }
+  if (password !== confirm) {
+    return { error: t("Passwords do not match.") };
+  }
+
+  const pool = await ensureDb();
+  const { rows } = await pool.query<{ id: number; phone: string | null }>(
+    `SELECT id, phone FROM users
+     WHERE lower(email) = $1 AND role = 'customer'
+     LIMIT 1`,
+    [email],
+  );
+  const user = rows[0];
+
+  if (!user || !user.phone || !phonesMatch(phone, user.phone)) {
+    return {
+      error: t(
+        "We could not verify that email and phone number. Please check the details and try again.",
+      ),
+    };
+  }
+
+  await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [
+    hashPassword(password),
+    user.id,
+  ]);
+
+  await clearAdminCookie();
+  await setCustomerCookie(Number(user.id));
+  redirect(next.startsWith("/admin") ? "/account" : next);
+}
+
 export async function logoutAction(): Promise<void> {
   await clearAdminCookie();
   redirect("/account/login");

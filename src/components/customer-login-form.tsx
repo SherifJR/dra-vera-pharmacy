@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { loginAction, type LoginState } from "@/app/actions/auth";
 import { useLocale } from "@/components/locale-provider";
@@ -39,6 +40,14 @@ export function CustomerLoginForm({ next }: { next: string }) {
           required
           className="field"
         />
+        <div className="mt-2 text-right">
+          <Link
+            href={`/account/forgot-password?next=${encodeURIComponent(next)}`}
+            className="text-xs font-semibold text-brand hover:underline"
+          >
+            {t("Forgot password?")}
+          </Link>
+        </div>
       </div>
 
       {state.error && (

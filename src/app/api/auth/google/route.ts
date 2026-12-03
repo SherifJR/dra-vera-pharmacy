@@ -26,10 +26,11 @@ export async function GET(request: NextRequest) {
     "/account",
   );
   const state = randomBytes(24).toString("base64url");
+  const callbackUrl = googleCallbackUrl(request);
 
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authUrl.searchParams.set("client_id", clientId);
-  authUrl.searchParams.set("redirect_uri", googleCallbackUrl(request));
+  authUrl.searchParams.set("redirect_uri", callbackUrl);
   authUrl.searchParams.set("response_type", "code");
   authUrl.searchParams.set("scope", "openid email profile");
   authUrl.searchParams.set("state", state);
@@ -45,5 +46,6 @@ export async function GET(request: NextRequest) {
   };
   response.cookies.set("pharmacy_oauth_state", state, cookieOptions);
   response.cookies.set("pharmacy_oauth_next", next, cookieOptions);
+  response.cookies.set("pharmacy_oauth_redirect", callbackUrl, cookieOptions);
   return response;
 }

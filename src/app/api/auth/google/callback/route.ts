@@ -6,9 +6,10 @@ import {
 } from "@/lib/session";
 import { safeNextPath } from "@/lib/redirect";
 import {
-  authRedirect,
+  authOrigin,
   googleCallbackUrl,
   googleCredentials,
+  originFromUrl,
 } from "@/lib/google-auth";
 
 export const dynamic = "force-dynamic";
@@ -26,12 +27,17 @@ type GoogleUser = {
   picture?: string;
 };
 
-function fail(request: NextRequest, reason: string) {
-  return NextResponse.redirect(
-    authRedirect(
-      request,
-      `/account/login?error=${encodeURIComponent(reason)}`,
-    ),
+function redirectTo(path: string, origin: string) {
+  return NextResponse.redirect(new URL(path, origin));
+}
+
+function fail(
+  reason: string,
+  origin: string,
+) {
+  return redirectTo(
+    `/account/login?error=${encodeURIComponent(reason)}`,
+    origin,
   );
 }
 
@@ -45,19 +51,26 @@ function clearOauthCookies(response: NextResponse) {
   };
   response.cookies.set("pharmacy_oauth_state", "", options);
   response.cookies.set("pharmacy_oauth_next", "", options);
+  response.cookies.set("pharmacy_oauth_redirect", "", options);
 }
 
 export async function GET(request: NextRequest) {
+  const storedRedirect = request.cookies.get("pharmacy_oauth_redirect")?.value;
+  const storedOrigin = originFromUrl(storedRedirect);
+  const origin = storedOrigin ?? authOrigin(request);
+  const redirectUri =
+    storedOrigin && storedRedirect ? storedRedirect : googleCallbackUrl(request);
+
   const credentials = googleCredentials();
 
   if (!credentials) {
-    return fail(request, "google_not_configured");
+    return fail("google_not_configured", origin);
   }
 
   const { clientId, clientSecret } = credentials;
 
   const error = request.nextUrl.searchParams.get("error");
-  if (error) return fail(request, "google_cancelled");
+  if (error) return fail("google_cancelled", origin);
 
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
@@ -68,7 +81,7 @@ export async function GET(request: NextRequest) {
   );
 
   if (!code || !state || !expectedState || state !== expectedState) {
-    return fail(request, "oauth_failed");
+    return fail("oauth_failed", origin);
   }
 
   let token: TokenResponse;
@@ -82,14 +95,14 @@ export async function GET(request: NextRequest) {
         code,
         client_id: clientId,
         client_secret: clientSecret,
-        redirect_uri: googleCallbackUrl(request),
+        redirect_uri: redirectUri,
         grant_type: "authorization_code",
       }),
       cache: "no-store",
     });
     token = (await tokenResponse.json()) as TokenResponse;
     if (!tokenResponse.ok || !token.access_token) {
-      return fail(request, "oauth_failed");
+      return fail("oauth_failed", origin);
     }
 
     const profileResponse = await fetch(
@@ -100,15 +113,15 @@ export async function GET(request: NextRequest) {
       },
     );
     profile = (await profileResponse.json()) as GoogleUser;
-    if (!profileResponse.ok) return fail(request, "oauth_failed");
+    if (!profileResponse.ok) return fail("oauth_failed", origin);
   } catch {
-    return fail(request, "oauth_failed");
+    return fail("oauth_failed", origin);
   }
 
   const email = profile.email?.trim().toLowerCase();
   const googleSub = profile.sub;
   if (!email || !googleSub || profile.email_verified !== true) {
-    return fail(request, "email_unverified");
+    return fail("email_unverified", origin);
   }
 
   const name = (profile.name || email.split("@")[0]).slice(0, 80);
@@ -122,7 +135,7 @@ export async function GET(request: NextRequest) {
     [email],
   );
   if (adminMatch.rows[0]) {
-    return fail(request, "admin_use_staff");
+    return fail("admin_use_staff", origin);
   }
 
   const existing = await pool.query<{
@@ -143,7 +156,7 @@ export async function GET(request: NextRequest) {
 
   if (existing.rows[0]) {
     const user = existing.rows[0];
-    if (user.role === "admin") return fail(request, "admin_use_staff");
+    if (user.role === "admin") return fail("admin_use_staff", origin);
 
     await pool.query(
       `UPDATE users
@@ -169,9 +182,7 @@ export async function GET(request: NextRequest) {
   const destination = hasPhone
     ? next
     : `/account/complete?next=${encodeURIComponent(next)}`;
-  const response = NextResponse.redirect(
-    authRedirect(request, destination),
-  );
+  const response = redirectTo(destination, origin);
   clearOauthCookies(response);
   return response;
 }

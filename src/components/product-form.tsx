@@ -153,7 +153,7 @@ export function ProductForm({
                 type="checkbox"
                 name="active"
                 defaultChecked={product ? product.active : true}
-                className="h-4 w-4 accent-[#176b53]"
+                className="h-4 w-4 accent-brand"
               />
               <span className="text-sm">
                 <span className="font-semibold text-ink">

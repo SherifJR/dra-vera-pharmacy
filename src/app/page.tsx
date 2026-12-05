@@ -99,7 +99,7 @@ export default async function Home({ searchParams }: HomeProps) {
               <div className="absolute -inset-6 rounded-[2.5rem] bg-brand-soft/70" />
               <div className="relative grid grid-cols-2 gap-4">
                 {showcase[0] && (
-                  <div className="col-span-2 overflow-hidden rounded-[1.6rem] border border-sand bg-white shadow-[0_24px_60px_-40px_rgba(20,38,30,0.5)]">
+                  <div className="col-span-2 overflow-hidden rounded-[1.6rem] border border-sand bg-white shadow-[0_24px_60px_-40px_rgba(43,33,26,0.5)]">
                     <ProductImage
                       src={showcase[0].image}
                       alt={showcase[0].name}

@@ -9,7 +9,7 @@ export async function ProductCard({ product }: { product: ProductWithAvailabilit
   const soldOut = product.available <= 0;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[1.35rem] border border-sand bg-white transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_18px_40px_-28px_rgba(20,38,30,0.45)]">
+    <article className="group flex flex-col overflow-hidden rounded-[1.35rem] border border-sand bg-white transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_18px_40px_-28px_rgba(43,33,26,0.45)]">
       <Link
         href={`/products/${product.id}`}
         className="relative block overflow-hidden bg-cream-soft"

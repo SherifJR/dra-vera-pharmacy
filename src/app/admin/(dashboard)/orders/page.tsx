@@ -183,7 +183,7 @@ export default async function AdminOrdersPage({ searchParams }: OrdersProps) {
                         href={customerWhatsappLink(order.customer_phone)}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 inline-flex text-[0.68rem] font-semibold text-[#1f7a52] hover:underline"
+                        className="mt-1 inline-flex text-[0.68rem] font-semibold text-brand hover:underline"
                       >
                         {t("WhatsApp →")}
                       </a>

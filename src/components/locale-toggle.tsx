@@ -46,7 +46,7 @@ export function LocaleToggle({
           viewBox="0 0 24 24"
           fill="none"
           aria-hidden="true"
-          className={full ? "" : "hidden sm:block"}
+          className={full ? "" : "hidden md:block"}
         >
           <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
           <path
@@ -58,7 +58,16 @@ export function LocaleToggle({
         </svg>
         {full && <span>{t("Language")}</span>}
       </span>
-      <span className={full ? "font-semibold text-brand" : ""}>{label}</span>
+      {full ? (
+        <span className="font-semibold text-brand">{label}</span>
+      ) : (
+        <>
+          <span className="hidden font-semibold md:inline">{label}</span>
+          <span className="font-semibold md:hidden">
+            {next === "ar" ? "AR" : "EN"}
+          </span>
+        </>
+      )}
     </button>
   );
 }

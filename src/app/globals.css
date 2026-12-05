@@ -11,8 +11,9 @@
   --color-brand-soft: #dcece4;
   --color-accent: #d99a3d;
   --color-accent-soft: #f7e8cd;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-sans: var(--font-figtree), var(--font-arabic), ui-sans-serif,
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
 }
 
 html {

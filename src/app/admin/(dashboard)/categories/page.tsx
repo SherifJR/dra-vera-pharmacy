@@ -58,7 +58,8 @@ export default async function AdminCategoriesPage() {
         </form>
       </div>
       <div className="card overflow-hidden">
-        <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[420px] text-left text-sm">
           <thead className="border-b border-sand bg-cream-soft">
             <tr>
               <th className="px-5 py-3">{t("Category")}</th>
@@ -80,7 +81,8 @@ export default async function AdminCategoriesPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
     </div>
   );

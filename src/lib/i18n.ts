@@ -303,6 +303,8 @@ const arabicMessages: Record<string, string> = {
   Pagination: "التنقل بين الصفحات",
   Language: "اللغة",
   "Switch language": "تغيير اللغة",
+  "Open menu": "فتح القائمة",
+  "Close menu": "إغلاق القائمة",
 };
 
 export function translate(

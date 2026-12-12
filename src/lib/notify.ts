@@ -46,6 +46,31 @@ function buildMessage(input: NotifyInput): string {
   return lines.join("\n");
 }
 
+function normalizeWhatsAppPhone(phone: string): string {
+  const raw = phone.replace(/[^0-9]/g, "");
+  if (!raw) return "";
+  if (raw.startsWith("00")) return raw.slice(2);
+  if (raw.startsWith("0")) return `20${raw.slice(1)}`;
+  return raw;
+}
+
+async function sendWhatsAppCallMeBot(text: string): Promise<void> {
+  const phone = process.env.CALLMEBOT_WHATSAPP_PHONE;
+  const apiKey = process.env.CALLMEBOT_WHATSAPP_APIKEY;
+  if (!phone || !apiKey) return;
+
+  const to = normalizeWhatsAppPhone(phone);
+  if (!to) return;
+
+  const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(to)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(apiKey)}`;
+  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  const body = await response.text().catch(() => "");
+
+  if (!response.ok) {
+    throw new Error(`WhatsApp notify failed (${response.status}): ${body.slice(0, 200)}`);
+  }
+}
+
 async function sendTelegram(text: string): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
@@ -133,6 +158,9 @@ export async function notifyAdminNewRequest(input: NotifyInput): Promise<void> {
 
   if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
     jobs.push(sendTelegram(message));
+  }
+  if (process.env.CALLMEBOT_WHATSAPP_PHONE && process.env.CALLMEBOT_WHATSAPP_APIKEY) {
+    jobs.push(sendWhatsAppCallMeBot(message));
   }
   if (process.env.ADMIN_NOTIFY_WEBHOOK_URL) {
     jobs.push(sendWebhook({ ...input, message }));

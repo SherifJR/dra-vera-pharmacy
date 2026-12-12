@@ -239,3 +239,20 @@ Email/password sign-in keeps working when Google credentials are not set.
 - Serve the site over HTTPS and keep `COOKIE_SECURE=true`. If you must run it
   over plain HTTP for now, set `COOKIE_SECURE=false` so the login cookie is
   accepted.
+
+## Admin order notifications
+
+When a customer submits an order/booking, the app always logs a `[notify] new order request`
+line to the server logs. To get a real-time notification, configure a channel in `.env`
+and restart/redeploy:
+
+**Email (recommended):** set `ADMIN_NOTIFY_EMAIL` to the admin's address and `RESEND_API_KEY`
+(from https://resend.com, free tier). `EMAIL_FROM` defaults to Resend's onboarding sender;
+for production use a verified domain/sender.
+
+**Telegram:** set `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (create a bot via `@BotFather`).
+
+**Webhook:** set `ADMIN_NOTIFY_WEBHOOK_URL` to an endpoint that accepts a JSON POST (includes
+`customerName`, `customerPhone`, `notes`, `results[]`, and a ready-to-send `message`).
+
+Notifications are best-effort and never block checkout.

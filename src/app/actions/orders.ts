@@ -251,6 +251,19 @@ export async function checkoutAction(
     revalidatePath(`/products/${result.productId}`);
   }
 
+  try {
+    const { notifyAdminNewRequest } = await import("@/lib/notify");
+    await notifyAdminNewRequest({
+      batchId,
+      customerName: name,
+      customerPhone: phone,
+      notes,
+      results,
+    });
+  } catch (error) {
+    console.error("[orders] admin notification failed", error);
+  }
+
   return { status: "success", batchId, results };
 }
 

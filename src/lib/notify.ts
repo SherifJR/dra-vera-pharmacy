@@ -49,9 +49,9 @@ function buildMessage(input: NotifyInput): string {
 function normalizeWhatsAppPhone(phone: string): string {
   const raw = phone.replace(/[^0-9]/g, "");
   if (!raw) return "";
-  if (raw.startsWith("00")) return raw.slice(2);
-  if (raw.startsWith("0")) return `20${raw.slice(1)}`;
-  return raw;
+  if (raw.startsWith("00")) return `+${raw.slice(2)}`;
+  if (raw.startsWith("0")) return `+20${raw.slice(1)}`;
+  return raw.startsWith("+") ? raw : `+${raw}`;
 }
 
 async function sendWhatsAppCallMeBot(text: string): Promise<void> {
@@ -63,11 +63,14 @@ async function sendWhatsAppCallMeBot(text: string): Promise<void> {
   if (!to) return;
 
   const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(to)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(apiKey)}`;
-  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
   const body = await response.text().catch(() => "");
 
   if (!response.ok) {
     throw new Error(`WhatsApp notify failed (${response.status}): ${body.slice(0, 200)}`);
+  }
+  if (/error|not authorized|invalid|missing/i.test(body) && !/queued|message sent/i.test(body)) {
+    throw new Error(`WhatsApp notify failed: ${body.slice(0, 200)}`);
   }
 }
 
